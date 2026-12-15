@@ -1,0 +1,87 @@
+:root{
+  --constructor-bg:#eae9ee; --border:#eaeaea;
+  --text:#000; --label:#656c87; --icon:#333; --icon-sec:#656c87; --page-accent:#f47a3b;
+  --r-s:8px; --r-btn:100px;
+  --o-3xs:2px; --o-2xs:4px; --o-xs:6px; --o-s:8px; --o-st:10px; --o-m:12px; --o-xl:20px;
+  font-family:Inter,system-ui,sans-serif; font-size:14px; letter-spacing:-.1974px;
+}
+*{box-sizing:border-box;margin:0}
+#app[hidden],.widget-screen[hidden]{display:none}
+.widget-screen{
+  width:1600px;
+  height:900px;
+  display:grid;
+  place-items:center;
+  background:var(--background-unaccented_background-color);
+  color:var(--text-label_text-color,#999);
+  font-size:20px;
+  font-weight:400;
+}
+html,body{background:#f2f2f2;min-height:100%}
+html{overflow:auto}   /* масштаб демо 1:1: если окно меньше 1920×984, страница прокручивается */
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+
+/* Сцена 1600×900: позицию и масштаб под окно задаёт demo-frame (панель сценариев справа) */
+.stage{position:absolute;left:0;top:0;width:1600px;height:900px;overflow:hidden;border-radius:var(--r-s);background:var(--constructor-bg)}
+#app{position:relative;width:1600px;height:900px;background:var(--constructor-bg);display:flex;flex-direction:column}
+/* Шапка в режиме редактирования: фон окна конструктора задаёт прототип (builder-header.css) */
+.bhd--editing{background:var(--constructor-bg)}
+#header.bhd { padding-right: var(--offset-offset_st); }
+.stage.is-read { --constructor-bg: var(--background-unaccented_background-color); }
+.stage:not(.is-read) .read-tools,
+.is-read .env-side__nav,
+.is-read .env-help { display: none; }
+.read-tools { display: grid; gap: var(--offset-offset_m); padding-top: 1px; }
+/* Figma 44:6654. Встроенная маска работает и при открытии через file://. */
+.read-tools .link-icon {
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Cpath%20d%3D%22M9.375%2018.8594L13.1719%2015.0625L13.875%2015.7656L10.0781%2019.6094C9.29688%2020.3906%208.35938%2020.7812%207.26562%2020.7812C6.20312%2020.7812%205.25%2020.3906%204.40625%2019.6094C3.625%2018.7969%203.23438%2017.8438%203.23438%2016.75C3.23438%2015.6562%203.625%2014.7188%204.40625%2013.9375L8.25%2010.1406L8.95312%2010.8438L5.15625%2014.6406C4.5625%2015.2344%204.26562%2015.9375%204.26562%2016.75C4.26562%2017.5625%204.5625%2018.2656%205.15625%2018.8594C5.8125%2019.4531%206.51562%2019.75%207.26562%2019.75C8.07812%2019.75%208.78125%2019.4531%209.375%2018.8594ZM10.125%208.21875L13.9219%204.42188C14.7031%203.64062%2015.6406%203.25%2016.7344%203.25C17.2656%203.25%2017.7656%203.34375%2018.2344%203.53125C18.7344%203.71875%2019.1875%204.01562%2019.5938%204.42188C20.375%205.23438%2020.7656%206.1875%2020.7656%207.28125C20.7656%208.375%2020.375%209.3125%2019.5938%2010.0938L15.7969%2013.8906L15.0938%2013.1875L18.8906%209.39062C19.4844%208.79688%2019.7812%208.09375%2019.7812%207.28125C19.7812%206.4375%2019.4844%205.71875%2018.8906%205.125C18.6094%204.8125%2018.2812%204.59375%2017.9062%204.46875C17.5312%204.3125%2017.1562%204.23438%2016.7812%204.23438C15.9375%204.23438%2015.2188%204.53125%2014.625%205.125L10.8281%208.92188L10.125%208.21875ZM9.89062%2014.9219L9.1875%2014.2188L14.25%209.20312L14.9531%209.90625L9.89062%2014.9219Z%22%20fill%3D%22%23656C87%22%2F%3E%0A%3C%2Fsvg%3E%0A") center no-repeat;
+}
+
+.body{display:flex;height:856px;flex:none;position:relative}
+.lsb{z-index:5}
+
+/* ---------- Центр: холст со страницей сайта ---------- */
+.screens{flex:1;min-width:0;display:flex;justify-content:center;padding:0 var(--o-m) 0 var(--o-m)}
+.canvas{position:relative;flex:1;min-width:0;display:flex;justify-content:center}
+.page{width:1400px;max-width:100%;height:100%;background:#fff;border-radius:var(--r-s) var(--r-s) 0 0;overflow:hidden}
+.drag{position:absolute;top:0;bottom:0;width:16px;cursor:default;z-index:2}
+.drag--l{left:calc(50% - var(--pw,1400px) / 2 - 16px)}
+.drag--r{left:calc(50% + var(--pw,1400px) / 2)}
+.drag__line{position:absolute;top:8px;bottom:8px;width:3px;border-radius:4px;background:var(--border-info_border-color,#7b62f8);opacity:0;transition:opacity .2s ease}
+.drag--l .drag__line{right:0} .drag--r .drag__line{left:0}
+.drag__btn{position:absolute;top:50%;width:8px;height:40px;margin-top:-20px;border-radius:14px}
+.drag--l .drag__btn{left:0} .drag--r .drag__btn{left:8px}
+.drag__btn::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:30px;margin:-15px 0 0 -2px;border-radius:14px;background:var(--background-contrast-pale_active_color,#33333326);transition:width .2s ease,height .2s ease,margin .2s ease,background-color .2s ease,opacity .2s ease}
+.drag:hover .drag__line,.drag.is-drag .drag__line{opacity:.24}
+.drag:hover .drag__btn::after,.drag.is-drag .drag__btn::after{width:8px;height:40px;margin:-20px 0 0 -4px;background:var(--border-info_border-color,#7b62f8);opacity:.5}
+.g{display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;padding-bottom:1px;font-style:normal;line-height:normal;white-space:nowrap;user-select:none}
+.g--14{width:14px;height:14px;font-family:"cbuc-icons";font-size:14px}
+.g--20{width:24px;height:24px;font-family:"cbuc-icons";font-size:20px}
+.g--24{width:24px;height:24px;font-family:"cbuc-icons24";font-size:24px}
+.env-side{flex:none;width:56px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:0 var(--o-2xs) var(--o-s)}
+.env-side__nav{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--o-3xs)}
+.env-side__nav{align-self:flex-end}
+.env-side__nav > :is(.rsb__item,.env-side__i){
+  width:44px;
+  justify-content:center;
+  padding-left:0;
+  padding-right:0;
+}
+.env-side .read-tools{
+  align-self:flex-end;
+  margin-right:var(--offset-offset_xs);
+}
+.env-side__i{display:flex;padding:var(--o-m);border-radius:var(--r-s);color:var(--icon);cursor:pointer}
+.env-side__i:hover{background:var(--navigation-hover_background-color,#f9f9f9)}
+.env-side__i--more{width:32px;height:32px;padding:0;margin:calc(var(--offset-offset_st,10px) - 2px) 0 0;align-items:center;justify-content:center}
+.env-side__i--more{color:var(--icon-secondary_icon-color,#656c87)}
+.env-side__i--more:hover{background:var(--background-contrast-pale_color,#3333330d);color:var(--icon-secondary_hover_icon-color,#1e5391);border-radius:var(--r-btn)}
+/* кнопка «Сворачивание» (макет 390:8113): появляется под кнопкой «три точки» при наведении на правый тулбар; по клику ничего не делает */
+.env-side__fold{display:flex;align-items:center;justify-content:center;width:32px;height:32px;margin-top:calc(var(--offset-offset_m,12px) - 2px);border:1px solid transparent;border-radius:var(--r-btn);background:var(--background-contrast-pale_color,#3333330d);color:var(--icon);opacity:0;pointer-events:none;transition:opacity .15s}
+.env-side:hover .env-side__fold{opacity:1;pointer-events:auto;cursor:default}
+.env-side__fold:hover{border-color:var(--border-hover_border-color,#d0d0d0)}
+.env-side__fold .g{width:24px;height:24px;padding-bottom:0;font-size:15px}
+.env-help{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:30px;height:30px;border-radius:26px;background:var(--background-same-info_same_background-color,#eeebff);border:1px solid var(--background-same-info_active_same_background-color,#d4ccff);color:var(--icon-info_icon-color,#5a49ab);font-size:20px;font-weight:500;cursor:pointer}
+.env-help:hover{background:var(--background-same-info_hover_same_background-color,#e1dbff)}
+

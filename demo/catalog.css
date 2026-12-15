@@ -1,0 +1,138 @@
+#page:has(.kb) {
+  overflow: clip;
+  padding: 64px 0 12px;
+}
+.kb-section {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  height: 100%;
+  border-radius: 2px;
+}
+.stage:not(.is-read) .kb-section:has(> .kb.selected, .kb-editor:not([hidden]))::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px dashed #8066ff80;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.kb-columns {
+  display: grid;
+  grid-template-columns: min(var(--navigation-width), 100%) minmax(0, 1fr);
+  height: 100%;
+}
+.kb-stack {
+  display: flex;
+  flex-direction: column;
+}
+.kb {
+  position: relative;
+  width: min(1200px, 100%);
+  height: 100%;
+  margin: auto;
+  color: #141414;
+  --line: #8066ff;
+}
+.kb [hidden] { display: none; }
+.kb-tools, .kb-frame { display: none; }
+.stage:not(.is-read) .kb.selected .kb-tools {
+  --inline_height-inline_height_xl: 35px;
+  display: inline-flex;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+}
+#lsb .lsb__line:nth-child(n+4) { display: none; }
+.stage:not(.is-read) .kb:is(.selected, :has(.kb-editor:not([hidden]))) > .kb-frame {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  border: var(--layout-border, 1px solid var(--line));
+  border-radius: 2px;
+}
+.kb:has(.kb-editor:not([hidden])) > .kb-frame {
+  --layout-border: 1px dashed #8066ff99;
+}
+.kb:has(.kb-editor:not([hidden])) > .kb-frame i { display: none; }
+.kb-child { position: relative; min-width: 0; max-width: 100%; }
+.kb-navigation nav { height: 100%; scrollbar-width: none; }
+.stage:not(.is-read) .kb:is(.selected, :has(.kb-editor:not([hidden]))) .kb-child:not(:hover)::before,
+.stage:not(.is-read) .kb-child:hover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border: 1px dashed #8066ff99;
+  border-radius: 2px;
+}
+.stage:not(.is-read) .kb-child:hover::before { border: 1px solid var(--line); }
+.kb-editor, .layout-editor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.kb-article { overflow: auto; }
+.kb-article p[hidden] { display: none; }
+.kb-article-slot, .kb-search-slot { --panel-right: calc(100% + 6px); --panel-left: auto; }
+.kb-frame i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: white;
+  transform: translate(-50%, -50%);
+}
+.kb-frame i:nth-child(odd) { left: 50%; }
+.kb-frame i:nth-child(even) { top: 50%; }
+.kb-frame i:nth-child(3) { top: 100%; }
+.kb-frame i:nth-child(4) { left: 100%; }
+.kb :is(nav, .kb-main) button { cursor: default; text-align: left; padding: 0; letter-spacing: inherit; }
+.kb .active { color: #145da4; }
+.kb nav { font-size: 15px; }
+.kb-row { position: relative; padding-left: 36px; }
+.kb-row button {
+  display: block;
+  height: 31px;
+  width: 100%;
+  padding-right: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kb-row div { padding-left: 18px; }
+.kb-row svg { width: 14px; vertical-align: -1px; margin-right: 6px; }
+.kb-row .kb-expand { position: absolute; left: 8px; width: 28px; padding: 0; }
+.kb-expand::after {
+  content: '';
+  display: block;
+  margin: auto;
+  width: 6px;
+  height: 6px;
+  border: solid #808798;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.kb-expand[aria-expanded=true]::after { transform: rotate(135deg); }
+
+.kb h1 { font: 600 28px/34px Inter; letter-spacing: -.6px; margin: 4px 14px 12px; }
+.kb-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; margin: 0 4px 6px 20px; }
+.kb-grid > * { border-radius: 8px; box-shadow: 0 1px 12px #0000000e; overflow: hidden; }
+.kb-grid span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.kb-groups > div { background: linear-gradient(150deg,#ffffff12,var(--tint)); padding: 12px; }
+.kb-groups button { display: block; line-height: 20px; padding-left: 4px; }
+.kb-groups button:first-child { font: 600 20px/24px Inter; letter-spacing: -.4px; padding: 0; margin-bottom: 12px; }
+.kb-bases button { background: white; border: 1px solid #eaeaea; }
+.kb-bases svg { display: block; width: 100%; height: 140px; }
+.kb-bases span { margin: 6px 12px 8px; line-height: 17px; }
+.kb-main p { margin: 20px; }

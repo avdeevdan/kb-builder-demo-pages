@@ -1,0 +1,22 @@
+.pe .properties { padding-block: 11px; }
+#article-view { justify-self: start; }
+#article-view .btn__icon::before { content: "\e994"; }
+#article-view[data-view="page"] .btn__icon::before { content: "\e735"; }
+
+.choices.article-views {
+  box-sizing: border-box;
+  width: 174px;
+  padding: 10px 8px;
+  box-shadow: 0 0 15px var(--color-shadow-color_a), 0 0 46px #00000014;
+}
+.article-views .option { padding: 0 12px; gap: 8px; }
+.article-views .option::after {
+  content: "\e735";
+  order: -1;
+  width: 24px;
+  font: 24px/24px "cbuc-icons24";
+  color: var(--icon-secondary_icon-color);
+}
+.article-views .option:nth-child(2)::after { content: "\e994"; }
+.article-views .option::before { left: auto; right: 16px; }
+.article-views .option + .option { margin-top: 6px; }
