@@ -8,7 +8,7 @@
       section = template.cloneNode(true);
       pages.set(page.id, section);
       canvas.replaceChildren(section);
-      mountCatalog(section.querySelector('.kb'), page.layoutMode);
+      mountCatalog(section.querySelector('.kb'), page);
     } else {
       canvas.replaceChildren(section);
     }
@@ -18,12 +18,14 @@
   showPage(sitePages.find(page => page.home));
 })();
 
-function mountCatalog(root, initialMode) {
+function mountCatalog(root, page) {
+  const catalog = page.base === 'report' ? reportCatalog : knowledgeCatalog;
+  if (page.base) root.dataset.base = page.base;
   const nav = root.querySelector('nav');
-  const navigation = mountNavigation(nav, knowledgeCatalog);
+  const navigation = mountNavigation(nav, catalog);
   root.style.setProperty('--navigation-width', navigationDefaults.width + 'px');
   const search = mountSearch(root.querySelector('.kb-search'), filter);
-  const article = mountArticle(root.querySelector('.kb-article'), knowledgeCatalog);
+  const article = mountArticle(root.querySelector('.kb-article'), catalog);
 
   root.addEventListener('click', event => {
     const button = event.target.closest('[data-key]');
@@ -44,7 +46,8 @@ function mountCatalog(root, initialMode) {
   const layoutHost = document.createElement('div');
   layoutHost.className = 'layout-editor';
   root.append(layoutHost);
-  const layout = createLayoutSettings(layoutHost.attachShadow({mode:'open'}), root, initialMode);
+  const layout = createLayoutSettings(layoutHost.attachShadow({mode:'open'}), root, page.layoutMode,
+    page.base ? catalog.bases[0].title : '');
 
   function select(target) {
     layoutHost.hidden = target !== root;
@@ -79,7 +82,14 @@ function mountCatalog(root, initialMode) {
   });
   function syncMode() {
     const read = stage.classList.contains('is-read');
-    for (const {content} of editors) content.inert = !read;
+    for (const {content} of editors) {
+      // Оставляем прокрутку длинной статьи и дерева доступной в редакторе.
+      if (page.base && content.matches('nav, .kb-article')) {
+        for (const child of content.children) child.inert = !read;
+      } else {
+        content.inert = !read;
+      }
+    }
     select(read ? null : root);
   }
   new MutationObserver(syncMode).observe(stage, {attributes:true, attributeFilter:['class']});

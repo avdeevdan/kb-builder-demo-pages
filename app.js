@@ -1,6 +1,6 @@
 const sitePages = [
   { id: 1, name: 'Главная', home: true, layoutMode: 'Каталог баз знаний' },
-  { id: 2, name: 'База знаний', layoutMode: 'База знаний' },
+  { id: 2, name: 'База знаний', layoutMode: 'База знаний', base: 'report' },
   { id: 3, name: 'Поиск в каталоге', layoutMode: 'Поиск' },
 ];
 

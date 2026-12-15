@@ -1,6 +1,21 @@
 const articleDefaults = Object.freeze({width: 960, height: 460, minHeight: 48});
 
 function mountArticle(root, catalog) {
+  if (catalog.article) {
+    root.innerHTML = catalog.article + '<p hidden role="status">Ничего не найдено</p>';
+    const article = root.querySelector('article');
+    const text = article.textContent.replace(/\s+/g, ' ').toLowerCase();
+    return {
+      select(key) {
+        if (key === catalog.currentKey) root.scrollTop = 0;
+      },
+      filter(query) {
+        article.hidden = !text.includes(query);
+        root.querySelector('[role="status"]').hidden = !article.hidden;
+      },
+      setView
+    };
+  }
   root.innerHTML = `<h1></h1>
     <div class="kb-grid kb-groups"></div>
     <div class="kb-grid kb-bases"></div>

@@ -1,18 +1,32 @@
 .stage.embedded .sample .kb-frame { display: none; }
 .stage.embedded .settings { --panel-left: 0px; }
 .pe .properties { column-gap: 32px; }
-.properties .pe__label span { color: #c03d00; }
 .layout-directory {
   display: flex;
+  min-width: 0;
+  gap: 4px;
   align-items: center;
-  justify-content: space-between;
   height: 24px;
   color: var(--text-label_text-color);
   border-bottom: 1px solid #d5d9df;
   cursor: default;
 }
+.directory-value {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.directory-value[title] { color: #000; }
+.directory-clear {
+  flex: none;
+  color: #ccc;
+  font: 14px/1 cbuc-icons;
+  margin-right: 6px;
+}
 .layout-directory::after {
   content: '';
+  margin-left: auto;
+  flex: none;
   width: 13px;
   height: 1px;
   background: currentColor;

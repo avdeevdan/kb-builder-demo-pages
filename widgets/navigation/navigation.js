@@ -16,11 +16,12 @@ function configureNavigation(nav, options = navigationDefaults) {
   });
 }
 
-function mountNavigation(nav, { bases, groups }) {
+function mountNavigation(nav, { bases, groups, currentKey }) {
   for (const [index, item] of [...bases, ...groups].entries()) {
     const key = `item-${index}`;
     const row = document.createElement('div');
     row.className = 'kb-row';
+    if (item.folder) row.classList.add('is-folder');
     const icon = item.blue ? `<svg viewBox="0 0 100 100" fill="none" stroke="#333" stroke-width="4.5" aria-hidden="true">
       <path d="${item.dark}"/><path d="${item.blue}" stroke="#078ef1" stroke-linejoin="round" stroke-linecap="round"/>
     </svg>` : '';
@@ -55,8 +56,9 @@ function mountNavigation(nav, { bases, groups }) {
     nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
     entry.setAttribute('aria-current','true');
   }
+  if (currentKey) select(currentKey);
   document.addEventListener('click', event => {
-    if (nav.isConnected && !event.composedPath().includes(nav)) {
+    if (!currentKey && nav.isConnected && !event.composedPath().includes(nav)) {
       nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
     }
   }, true);
