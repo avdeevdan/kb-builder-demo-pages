@@ -1,6 +1,10 @@
 .stage.embedded .sample .kb-frame { display: none; }
 .stage.embedded .settings { --panel-left: 0px; }
-.pe .properties { column-gap: 32px; }
+.pe .layout-search-properties {
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 8px;
+}
+.layout-required { color: #cc3d00; }
 .layout-directory {
   display: flex;
   min-width: 0;

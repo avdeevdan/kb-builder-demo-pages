@@ -15,7 +15,10 @@ function createArticleScreen(root, back, embedded) {
     defaults: articleDefaults,
     initialHeightMode: embedded ? 'auto' : 'px',
     maxWidth: 980,
+    resizeEdges: true,
     styles: `<link rel="stylesheet" href="widgets/article/editor.css">
+      <link rel="stylesheet" href="widgets/article/accounting.css">
+      <link rel="stylesheet" href="widgets/article/results.css">
       <style>
         .stage:not(.embedded) { grid-template-columns: 2fr 1fr; }
         .sample .kb-article { overflow: hidden; }
@@ -35,8 +38,19 @@ function createArticleScreen(root, back, embedded) {
       const menu = choice(field, ['Страница', 'Лента'], update);
       menu.classList.add('article-views');
       const content = embedded?.content || $('.sample .kb-article');
-      const article = embedded?.article || mountArticle(content, knowledgeCatalog);
-      const preview = embedded ? null : mountArticle($('.examples .kb-article'), knowledgeCatalog);
+      const article = embedded?.article || mountArticle(content, accountingCatalog);
+      let preview;
+      if (!embedded) {
+        const sample = $('.sample .kb');
+        const previewWidget = $('.examples .kb');
+        preview = mountArticle($('.examples .kb-article'), accountingCatalog);
+        for (const host of [content, $('.examples .kb-article')]) {
+          host.append(createArticleResults(reportResults));
+        }
+        new ResizeObserver(() => {
+          if (sample.offsetWidth) previewWidget.style.width = sample.offsetWidth + 'px';
+        }).observe(sample);
+      }
       function update() {
         const view = caption.textContent === 'Страница' ? 'page' : 'feed';
         field.dataset.view = view;

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>БЗ на конструкторе</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="vendor/ui-kit/tokens.css">
+<link rel="stylesheet" href="vendor/ui-kit/components/button/button.css">
+<link rel="stylesheet" href="vendor/ui-kit/components/close-button/close-button.css">
+<link rel="stylesheet" href="vendor/ui-kit/components/tumbler/tumbler.css">
+<link rel="stylesheet" href="vendor/ui-kit/components/builder-header/builder-header.css">
+<link rel="stylesheet" href="vendor/ui-kit/components/left-sidebar/left-sidebar.css">
+<link rel="stylesheet" href="vendor/ui-kit/components/demo-frame/demo-frame.css">
+<link rel="stylesheet" href="vendor/ui-kit/components/right-sidebar/right-sidebar.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="environment/version-switch.css">
+<link rel="stylesheet" href="vendor/ui-kit/components/toolbar/toolbar.css">
+<link rel="stylesheet" href="demo/catalog.css">
+<link rel="stylesheet" href="widgets/navigation/tree.css">
+<link rel="stylesheet" href="widgets/search/search.css">
+<link rel="stylesheet" href="demo/report.css">
+</head>
+<body>
+<div id="stage" class="stage">
+  <div id="app">
+
+    <!-- Шапка конструктора (ui-kit: builder-header, режим редактирования); разметку строит app.js -->
+    <header id="header"></header>
+
+    <div class="body">
+
+      <!-- Левый сайдбар «Страницы» (ui-kit: left-sidebar), состояние «По ховеру»: линии, панель выезжает по наведению -->
+      <aside class="lsb lsb--hover" id="lsb">
+        <div class="lsb__lines"></div>
+        <div class="lsb__panel">
+          <div class="lsb__head">
+            <div class="lsb__title">
+              <h2 class="lsb__name">Страницы</h2>
+              <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" data-lsb-add aria-label="Добавить страницу"><span class="btn__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 2h1.5v5.25H14v1.5H8.75V14h-1.5V8.75H2v-1.5h5.25z"/></svg></span></button>
+            </div>
+            <div class="lsb__toggle">
+              <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" aria-label="Закрепить панель"><span class="btn__icon"></span></button>
+            </div>
+          </div>
+          <div class="lsb__list"></div>
+        </div>
+      </aside>
+
+      <!-- Центральная часть: страница сайта в редакторе -->
+      <main class="screens">
+        <div class="canvas">
+          <div class="drag drag--l" id="dragL" aria-label="Изменить ширину страницы"><i class="drag__line"></i><i class="drag__btn"></i></div>
+          <div class="page" id="page">
+            <section class="kb-section">
+              <div class="kb selected" role="group" aria-label="Раскладка базы знаний">
+                <div class="kb-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <div class="kb-columns">
+                  <div class="kb-child kb-navigation"><nav aria-label="Навигация по базам знаний"></nav></div>
+                  <div class="kb-main kb-stack">
+                    <div class="kb-child kb-search-slot"><div class="kb-search" role="search"></div></div>
+                    <div class="kb-child kb-article-slot">
+                      <section class="kb-article" aria-label="Просмотр статей"></section>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="drag drag--r" id="dragR" aria-label="Изменить ширину страницы"><i class="drag__btn"></i><i class="drag__line"></i></div>
+        </div>
+      </main>
+
+      <!-- Правый сайдбар 56px — из проекта «Генерация дашборда» -->
+      <aside class="env-side rsb rsb--pinned" aria-label="Правый сайдбар">
+        <div class="read-tools" role="group" aria-label="Инструменты просмотра">
+          <button type="button" class="btn btn--ghost btn--style-secondary btn--size-xl btn--icon" aria-label="Ссылка"><span class="btn__icon link-icon" aria-hidden="true"></span></button>
+          <button type="button" class="btn btn--ghost btn--style-secondary btn--size-xl btn--icon" aria-label="Сохранить копию"><span class="btn__icon" aria-hidden="true">&#xE628;</span></button>
+          <button type="button" class="btn btn--ghost btn--style-secondary btn--size-xl btn--icon" aria-label="Права доступа"><span class="btn__icon" aria-hidden="true">&#xE654;</span></button>
+          <button type="button" class="btn btn--ghost btn--style-secondary btn--size-xl btn--icon" aria-label="История изменений"><span class="btn__icon" aria-hidden="true">&#xE9C3;</span></button>
+          <button type="button" class="btn btn--ghost btn--style-secondary btn--size-xl btn--icon" aria-label="Ещё"><span class="btn__icon" aria-hidden="true">&#xE9D9;</span></button>
+        </div>
+        <div class="env-side__nav">
+          <button type="button" class="rsb__item rsb__item--shop" id="widgetShopToggle" aria-label="Магазин виджетов"><span class="rsb__icon" aria-hidden="true">&#xEADD;</span></button>
+          <span class="env-side__i"><i class="g g--20">&#xEBBC;</i></span>
+          <span class="env-side__i"><i class="g g--20">&#xEBF9;</i></span>
+          <span class="env-side__i"><i class="g g--24">&#xE94C;</i></span>
+          <span class="env-side__i"><i class="g g--20">&#xEAA7;</i></span>
+          <span class="env-side__i"><i class="g g--24">&#xEAA9;</i></span>
+          <span class="env-side__i env-side__i--more"><i class="g g--24">&#xE9D9;</i></span>
+          <span class="env-side__fold" aria-hidden="true"><i class="g g--20">&#xEBFA;</i></span>
+        </div>
+        <span class="env-help">?</span>
+      </aside>
+
+    </div>
+  </div>
+</div>
+<script src="vendor/ui-kit/components/demo-frame/demo-frame.js"></script>
+<script src="vendor/ui-kit/components/builder-header/builder-header.js"></script>
+<script src="vendor/ui-kit/components/left-sidebar/left-sidebar.js"></script>
+<script src="app.js"></script>
+<script src="shared/catalog.js"></script>
+<script src="widgets/navigation/navigation.js"></script>
+<script src="widgets/search/search.js"></script>
+<script src="environment/widget-demo.js"></script>
+<script src="widgets/search/demo.js"></script>
+<script src="widgets/navigation/demo.js"></script>
+<script src="widgets/article/article.js"></script>
+<script src="widgets/article/demo.js"></script>
+<script src="widgets/layout/settings.js"></script>
+<script src="demo/report.js"></script>
+<script src="demo/catalog.js"></script>
+<script>if (['#navigation', '#search', '#articles'].includes(location.hash)) document.querySelector(`[data-scenario="${location.hash.slice(1)}"]`).click();</script>
+<script src="environment/version-switch.js" data-version="previous" data-other-version="../../index.html"></script>
+</body>
+</html>

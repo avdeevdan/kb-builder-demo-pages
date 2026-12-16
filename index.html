@@ -14,11 +14,16 @@
 <link rel="stylesheet" href="vendor/ui-kit/components/demo-frame/demo-frame.css">
 <link rel="stylesheet" href="vendor/ui-kit/components/right-sidebar/right-sidebar.css">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="environment/version-switch.css">
 <link rel="stylesheet" href="vendor/ui-kit/components/toolbar/toolbar.css">
 <link rel="stylesheet" href="demo/catalog.css">
+<link rel="stylesheet" href="demo/home-promo.css">
+<link rel="stylesheet" href="environment/widget-plus.css">
 <link rel="stylesheet" href="widgets/navigation/tree.css">
 <link rel="stylesheet" href="widgets/search/search.css">
+<link rel="stylesheet" href="widgets/article/results.css">
 <link rel="stylesheet" href="demo/report.css">
+<link rel="stylesheet" href="widgets/article/accounting.css">
 </head>
 <body>
 <div id="stage" class="stage">
@@ -29,8 +34,8 @@
 
     <div class="body">
 
-      <!-- Левый сайдбар «Страницы» (ui-kit: left-sidebar), состояние «По ховеру»: линии, панель выезжает по наведению -->
-      <aside class="lsb lsb--hover" id="lsb">
+      <!-- Панель страниц при запуске вписана в конструктор. -->
+      <aside class="lsb" id="lsb">
         <div class="lsb__lines"></div>
         <div class="lsb__panel">
           <div class="lsb__head">
@@ -39,11 +44,12 @@
               <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" data-lsb-add aria-label="Добавить страницу"><span class="btn__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 2h1.5v5.25H14v1.5H8.75V14h-1.5V8.75H2v-1.5h5.25z"/></svg></span></button>
             </div>
             <div class="lsb__toggle">
-              <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" aria-label="Закрепить панель"><span class="btn__icon"></span></button>
+              <button type="button" class="btn btn--filled btn--style-pale btn--size-m btn--icon" aria-label="Свернуть панель"><span class="btn__icon"></span></button>
             </div>
           </div>
           <div class="lsb__list"></div>
         </div>
+        <div class="pages-resizer" role="separator" aria-label="Ширина панели страниц" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="500" aria-valuenow="300" tabindex="0"></div>
       </aside>
 
       <!-- Центральная часть: страница сайта в редакторе -->
@@ -51,9 +57,20 @@
         <div class="canvas">
           <div class="drag drag--l" id="dragL" aria-label="Изменить ширину страницы"><i class="drag__line"></i><i class="drag__btn"></i></div>
           <div class="page" id="page">
+            <section class="demo-header-section" aria-label="Шапка сайта">
+              <header class="demo-header-stack">
+                <div class="demo-header-brand">
+                  <span class="demo-header-menu" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <button type="button" class="demo-header-logo" aria-label="На главную" disabled><img src="assets/home-saby.svg" alt="" width="30" height="40">saby</button>
+                </div>
+                <nav class="demo-header-links" aria-label="Разделы сайта">
+                  <span>Тарифы</span><span>Контакты</span><span>Материалы</span><span>Поддержка</span>
+                </nav>
+              </header>
+            </section>
             <section class="kb-section">
               <div class="kb selected" role="group" aria-label="Раскладка базы знаний">
-                <div class="kb-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <div class="kb-frame"><button type="button" class="wg__plus wg__plus--up" aria-label="Добавить виджет сверху"></button><button type="button" class="wg__plus wg__plus--left" aria-label="Добавить виджет слева"></button><button type="button" class="wg__plus wg__plus--down" aria-label="Добавить виджет снизу"></button><button type="button" class="wg__plus wg__plus--right" aria-label="Добавить виджет справа"></button></div>
                 <div class="kb-columns">
                   <div class="kb-child kb-navigation"><nav aria-label="Навигация по базам знаний"></nav></div>
                   <div class="kb-main kb-stack">
@@ -105,11 +122,15 @@
 <script src="environment/widget-demo.js"></script>
 <script src="widgets/search/demo.js"></script>
 <script src="widgets/navigation/demo.js"></script>
+<script src="widgets/article/results.js"></script>
 <script src="widgets/article/article.js"></script>
+<script src="widgets/article/accounting.js"></script>
 <script src="widgets/article/demo.js"></script>
 <script src="widgets/layout/settings.js"></script>
 <script src="demo/report.js"></script>
+<script src="demo/home-promo.js"></script>
 <script src="demo/catalog.js"></script>
 <script>if (['#navigation', '#search', '#articles'].includes(location.hash)) document.querySelector(`[data-scenario="${location.hash.slice(1)}"]`).click();</script>
+<script src="environment/version-switch.js" data-other-version="versions/previous/index.html"></script>
 </body>
 </html>

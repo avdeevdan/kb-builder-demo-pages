@@ -1,15 +1,19 @@
 #page:has(.kb) {
-  overflow: clip;
-  padding: 64px 0 12px;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
 }
 .kb-section {
   display: flex;
   justify-content: center;
   position: relative;
-  height: 100%;
+  flex: none;
   border-radius: 2px;
 }
-.stage:not(.is-read) .kb-section:has(> .kb.selected, .kb-editor:not([hidden]))::before {
+.stage:not(.is-read) .kb-section:has(> .kb.selected, .kb-editor:not([hidden]), .promo-stack.is-selected, .kb-home .kb-child:hover)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -21,6 +25,33 @@
   display: grid;
   grid-template-columns: min(var(--navigation-width), 100%) minmax(0, 1fr);
   height: 100%;
+}
+#page .kb-columns { height: auto; }
+#page .kb-navigation { align-self: start; }
+#page .demo-header-logo:disabled { cursor: default; }
+#page .kb nav button:disabled { cursor: default; }
+#page .kb { max-width: 100%; }
+#page .kb-section:has(.kb-article[data-empty]) {
+  flex: 1;
+  min-height: 0;
+}
+#page .kb:has(.kb-article[data-empty]) {
+  min-height: 100%;
+}
+#page .kb:has(.kb-article[data-empty]) .kb-columns {
+  height: 100%;
+}
+#page .kb-navigation:has(nav[data-empty]) {
+  height: min(100%, var(--home-nav-height, 465px));
+}
+#page nav[data-empty] { min-height: 100%; }
+#page .kb-article-slot:has(.kb-article[data-empty]) { flex: 1; }
+#page .kb-article[data-empty] { min-height: 100%; }
+/* Обводки, тулбары и окна редактора поверх сайта остаются в масштабе 1:1. */
+#page :is(.kb-editor, .layout-editor, .kb-frame, .promo-stack__tools),
+#page :is(.kb-section, .kb-child)::before,
+#page :is(.demo-header-section, .demo-header-stack)::after {
+  zoom: calc(1 / var(--page-scale, 1));
 }
 .kb-stack {
   display: flex;
@@ -44,7 +75,7 @@
   left: 0;
 }
 #lsb .lsb__line:nth-child(n+4) { display: none; }
-.stage:not(.is-read) .kb:is(.selected, :has(.kb-editor:not([hidden]))) > .kb-frame {
+.stage:not(.is-read) .kb:is(.selected, :has(.kb-editor:not([hidden]), .promo-stack.is-selected), .kb-home:has(.kb-child:hover)) > .kb-frame {
   display: block;
   position: absolute;
   inset: 0;
@@ -53,14 +84,22 @@
   border: var(--layout-border, 1px solid var(--line));
   border-radius: 2px;
 }
-.kb:has(.kb-editor:not([hidden])) > .kb-frame {
+.kb:has(.kb-editor:not([hidden]), .promo-stack.is-selected) > .kb-frame {
   --layout-border: 1px dashed #8066ff99;
 }
-.kb:has(.kb-editor:not([hidden])) > .kb-frame i { display: none; }
+.kb:has(.kb-editor:not([hidden]), .promo-stack.is-selected) > .kb-frame .wg__plus { display: none; }
+.stage:not(.is-read) .kb-section:has(.kb-home .kb-child:hover)::before {
+  border-color: var(--border-info_border-color);
+}
+.stage:not(.is-read) .kb-home:has(.kb-child:hover) > .kb-frame {
+  --layout-border: 1px dashed var(--border-info_border-color);
+}
+.kb-home:not(.selected):has(.kb-child:hover) > .kb-frame .wg__plus { display: none; }
 .kb-child { position: relative; min-width: 0; max-width: 100%; }
 .kb-navigation nav { height: 100%; scrollbar-width: none; }
+#page .kb-navigation nav { max-height: none; }
 .stage:not(.is-read) .kb:is(.selected, :has(.kb-editor:not([hidden]))) .kb-child:not(:hover)::before,
-.stage:not(.is-read) .kb-child:hover::before {
+.stage:not(.is-read) .kb-child:hover:where(:not(.promo-stack))::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -69,7 +108,7 @@
   border: 1px dashed #8066ff99;
   border-radius: 2px;
 }
-.stage:not(.is-read) .kb-child:hover::before { border: 1px solid var(--line); }
+.stage:not(.is-read) .kb-child:hover:where(:not(.promo-stack))::before { border: 1px solid var(--line); }
 .kb-editor, .layout-editor {
   position: absolute;
   inset: 0;
@@ -79,6 +118,14 @@
 .kb-article { overflow: auto; }
 .kb-article p[hidden] { display: none; }
 .kb-article-slot, .kb-search-slot { --panel-right: calc(100% + 6px); --panel-left: auto; }
+/* Слева от виджета оставляем зазор в 6 px и место для кнопок внизу формы. */
+.lsb:not(.lsb--hover, .lsb--pinned) + .screens :is(.kb-article-slot, .kb-search-slot) {
+  --nav-space: calc(var(--navigation-width) * var(--page-scale) + 6px);
+  --side-panel-max: max(340px, var(--nav-space) - 6px);
+  --panel-right: calc(100% + min(6px, var(--nav-space) - 340px));
+}
+.stage.embedded .settings:not(.direct-size) .pe { max-width: var(--side-panel-max, none); }
+.stage.embedded .settings { z-index: 3; }
 .kb-frame i {
   position: absolute;
   width: 7px;
@@ -92,7 +139,7 @@
 .kb-frame i:nth-child(even) { top: 50%; }
 .kb-frame i:nth-child(3) { top: 100%; }
 .kb-frame i:nth-child(4) { left: 100%; }
-.kb :is(nav, .kb-main) button { cursor: default; text-align: left; padding: 0; letter-spacing: inherit; }
+.kb :is(nav, .kb-main) button:where(:not(.tb__btn)) { cursor: default; text-align: left; padding: 0; letter-spacing: inherit; }
 .kb .active { color: #145da4; }
 .kb nav { font-size: 15px; }
 .kb-row { position: relative; padding-left: 36px; }
@@ -136,3 +183,41 @@
 .kb-bases svg { display: block; width: 100%; height: 140px; }
 .kb-bases span { margin: 6px 12px 8px; line-height: 17px; }
 .kb-main p { margin: 20px; }
+
+/* Пустые состояния в редакторе и отдельных демках. */
+.stage .kb [data-empty] {
+  display:grid;
+  place-items:center;
+  min-height:64px;
+  color:var(--text-label_text-color);
+  font:400 14px/20px Inter,sans-serif;
+  text-align:center;
+}
+.stage .kb [data-empty]::before { content:attr(data-empty); padding:12px 16px; }
+.stage .kb :is(nav, .kb-article)[data-empty] {
+  min-height:88px;
+  align-content:safe center;
+  gap:var(--offset-offset_m);
+  color:var(--components-list-placeholder_text-color_list);
+  font-size:var(--font-font-size-font-size_xl);
+  line-height:1.25;
+}
+.stage .kb :is(nav, .kb-article)[data-empty]::before {
+  padding:var(--offset-offset_m) 16px 0;
+  font-size:var(--font-font-size-font-size_3xl);
+}
+.stage .kb nav[data-empty]::before { content:"Навигация"; }
+.stage .kb .kb-article[data-empty]::before { content:"Просмотр статей"; }
+.stage .kb [data-empty] > :not(.widget-empty-description), .stage .kb [data-empty] ~ .matches { display:none; }
+.widget-empty-description {
+  display:grid;
+  gap:6px;
+  padding:0 16px var(--offset-offset_m);
+}
+.stage .kb .widget-empty-description p {
+  display:block;
+  margin:0;
+  color:inherit;
+  font:inherit;
+}
+.widget-empty-description p::after { content:none; }

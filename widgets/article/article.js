@@ -22,6 +22,12 @@ function mountArticle(root, catalog) {
     <p hidden role="status">Ничего не найдено</p>`;
   const { title, groups, bases } = catalog;
   root.querySelector('h1').textContent = title;
+  const catalogBlocks = root.querySelectorAll('h1, .kb-grid');
+  const results = catalog.results && createArticleResults(catalog.results);
+  if (results) {
+    results.hidden = true;
+    root.append(results);
+  }
 
   function icon({ dark, blue }) {
     return `<svg viewBox="0 0 100 100" fill="none" stroke="#333" stroke-width="4.5" aria-hidden="true">
@@ -49,6 +55,20 @@ function mountArticle(root, catalog) {
     if (button) select(button.dataset.key);
   });
   function filter(query) {
+    if (results) {
+      for (const block of catalogBlocks) block.hidden = Boolean(query);
+      const words = query.toLowerCase().replaceAll('ё', 'е').split(/\s+/);
+      let found = false;
+      for (const [index, row] of Array.from(results.children).entries()) {
+        const {title, text, path} = catalog.results[index];
+        const source = [...path, title, text].join(' ').toLowerCase().replaceAll('ё', 'е');
+        row.hidden = !words.every(word => source.includes(word));
+        if (!row.hidden) found = true;
+      }
+      results.hidden = !query || !found;
+      root.querySelector('[role="status"]').hidden = !query || found;
+      return;
+    }
     const cards = [...root.querySelectorAll('.kb-grid > *')];
     cards.forEach(card => card.hidden = !card.textContent.toLowerCase().includes(query));
     root.querySelector('p').hidden = cards.some(card => !card.hidden);

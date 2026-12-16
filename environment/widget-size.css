@@ -17,3 +17,66 @@
   inset: var(--size-top) auto auto var(--size-left);
   z-index: 4;
 }
+.kb-frame > .widget-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  padding: 0;
+  pointer-events: auto;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.widget-resize-handle--left { left: -8px; }
+.widget-resize-handle--right { right: -8px; }
+.widget-resize-handle::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 4px);
+  left: 4px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: white;
+}
+.kb-frame > .widget-resize-handle--down {
+  top: auto;
+  bottom: -8px;
+  inset-inline: 8px;
+  width: auto;
+  height: 16px;
+  cursor: ns-resize;
+}
+.widget-resize-handle--down::before {
+  top: 4px;
+  left: calc(50% - 4px);
+}
+
+.stage:not(.is-read) .kb.selected.is-resizing > .kb-tools { visibility: hidden; }
+.is-resizing > .kb-frame > :is(.widget-resize-handle, .wg__plus)::before,
+.is-resizing > .kb-frame > .wg__plus::after { visibility: hidden; }
+.stage:not(.is-read) .kb.selected.is-resizing > .kb-frame {
+  --layout-border: 1px solid transparent;
+  --dash-x: repeating-linear-gradient(to right, var(--line) 0 6px, transparent 6px 10px);
+  --dash-y: repeating-linear-gradient(to bottom, var(--line) 0 6px, transparent 6px 10px);
+  background:
+    var(--dash-x) top / 100% 1px,
+    var(--dash-x) bottom / 100% 1px,
+    var(--dash-y) left / 1px 100%,
+    var(--dash-y) right / 1px 100%;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+}
+.pe .pe__head { cursor:move; touch-action:none; user-select:none; }
+.pe .pe__name--static { cursor:inherit; }
+.pe[popover] {
+  position:fixed;
+  inset:var(--panel-y, 0) auto auto var(--panel-x, 0);
+  margin:0;
+  padding:0;
+  border:0;
+  overflow:visible;
+  transform-origin:top left;
+  scale:var(--panel-scale, 1);
+}

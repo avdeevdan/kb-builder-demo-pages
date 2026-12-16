@@ -30,7 +30,6 @@ function createSearchScreen(root, back, embedded) {
       <h2>Поиск по каталогу</h2>
       <div class="kb search-preview">
         <div class="kb-search" role="search"></div>
-        <div class="matches" role="status"></div>
       </div>`,
     mount: mountSearchDemo
   });
@@ -48,27 +47,74 @@ function mountSearchDemo($, choice, embedded) {
   }
   const content = $('.sample .kb-search');
   const sample = mountSearch(content);
-  const items = [...knowledgeCatalog.bases, ...knowledgeCatalog.groups];
-  const results = $('.matches');
-  const preview = mountSearch($('.examples .kb-search'), query => {
-    results.replaceChildren();
-    if (!query) return;
-    for (const item of items) {
-      const names = [item.title, ...(item.children || [])];
-      if (!names.some(name => name.toLowerCase().includes(query))) continue;
-      const row = document.createElement('div');
-      row.textContent = names.join(' · ');
-      results.append(row);
-    }
-    if (!results.childElementCount) results.textContent = 'Ничего не найдено';
-  });
+  const field = $('.examples .kb-search');
+  const preview = mountSearch(field, undefined, () => panel.searchPreview.submit());
+  const panel = field.getRootNode().host;
+  panel.searchPreview = mountSearchPreview(field);
   return {
     content,
-    action: preview.clear,
+    action: () => panel.searchPreview.setMode('static'),
     update() {
       const options = {placeholder: hint.value || searchDefaults.placeholder};
       sample.configure(options);
       preview.configure(options);
     }
   };
+}
+
+function mountSearchPreview(field) {
+  const input = field.querySelector('input');
+  field.insertAdjacentHTML('beforeend', `
+    <button type="button" class="search-clear g g--20" aria-label="Очистить запрос" hidden>&#xE66C;</button>`);
+  const clear = field.querySelector('.search-clear');
+  let mode = 'static';
+  const measure = document.createElement('canvas').getContext('2d');
+  function positionClear() {
+    const style = getComputedStyle(input);
+    measure.font = style.font;
+    measure.letterSpacing = style.letterSpacing;
+    const textWidth = measure.measureText(input.value).width;
+    const start = input.offsetLeft + parseFloat(style.paddingLeft);
+    const end = input.offsetLeft + input.clientWidth - 20 - clear.offsetWidth;
+    clear.style.left = Math.min(start + textWidth, end) + 'px';
+  }
+  new ResizeObserver(positionClear).observe(input);
+  document.fonts.ready.then(positionClear);
+
+  function change(next) {
+    mode = next;
+    clear.hidden = mode !== 'submitted';
+    if (!clear.hidden) positionClear();
+    field.dispatchEvent(new CustomEvent('search-mode', {detail: mode, bubbles: true, composed: true}));
+  }
+
+  function submit() {
+    if (!input.value.trim()) {
+      input.focus();
+      return;
+    }
+    input.blur();
+    change('submitted');
+  }
+
+  function setMode(next) {
+    if (next === 'submitted') {
+      if (!input.value.trim()) input.value = 'Saby';
+      submit();
+      return;
+    }
+    if (next === 'static') {
+      input.value = '';
+      input.blur();
+    } else {
+      input.focus();
+      input.setSelectionRange(0, 0);
+    }
+    change(next);
+  }
+
+  input.onfocus = () => change('typing');
+  input.oninput = () => change('typing');
+  clear.onclick = () => setMode('static');
+  return {get mode() { return mode; }, setMode, submit};
 }

@@ -20,3 +20,5 @@
 .article-views .option:nth-child(2)::after { content: "\e994"; }
 .article-views .option::before { left: auto; right: 16px; }
 .article-views .option + .option { margin-top: 6px; }
+:host([data-layout="results"]) .kb-article > .accounting-article,
+:host(:not([data-layout="results"])) .kb-article > .article-results { display: none; }

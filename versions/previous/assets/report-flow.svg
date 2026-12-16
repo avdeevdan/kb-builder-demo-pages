@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 220 825 200" width="825" height="200">
+  <defs>
+    <marker id="arrow" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4">
+      <path d="M0 0 7 4 0 8Z" fill="#999"/>
+    </marker>
+  </defs>
+  <g stroke="#999" stroke-width="1.25" marker-end="url(#arrow)">
+    <path d="M242 290h72"/>
+    <path d="M476 290h53"/>
+    <path d="M658 290h73"/>
+  </g>
+  <g stroke="#548dd8" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" fill="white">
+    <!-- Лист с карандашом -->
+    <path d="M95 267Q134 262 170 251Q197 321 259 306Q226 355 152 329Q118 314 95 267Z"/>
+    <path d="M152 329Q192 341 222 303Q236 326 259 306M142 270l15-4m-6 17 18-4m-13 12 16-4"/>
+    <path d="M156 307l3-10 56-55 6 6-55 56Z"/>
+    <path d="M159 297l7 7m38-51 6 6m-2-10 6 6"/>
+    <!-- Проверка -->
+    <path d="M310 258Q342 254 379 243Q411 311 461 294Q427 341 359 316Q335 308 310 258Z"/>
+    <path d="M361 316Q403 334 426 291Q440 312 461 294"/>
+    <path d="M369 301l5-5 41 41q4 5-2 7l-4-1Z"/>
+    <circle cx="355" cy="282" r="30"/>
+    <path d="M375 309l6-6"/>
+    <circle cx="418" cy="261" r="14"/>
+    <path d="M410 258q5 1 7 9 5-12 19-18" fill="none"/>
+    <!-- Отправка -->
+    <path d="M535 313l18-56 59-18 36 47-20 61Z"/>
+    <path d="M556 282l15-43 72 24-14 40-43 9Z"/>
+    <path d="M597 301l-6-19a12 12 0 1 1 8-2l1 7 3 2-1 5 3 5Z"/>
+    <ellipse cx="592" cy="264" rx="3.5" ry="2.5"/>
+    <path d="M553 257l37 45 58-16-20 61-93-34Z"/>
+    <path d="M535 313l57-13 36 47"/>
+    <!-- Почтовый ящик -->
+    <path d="M739 332l58-12q10 3 8 15l-47 12q-23 3-29-5 0-7 10-10Z"/>
+    <path d="M730 339q10 7 29 4l46-12"/>
+    <path d="M766 316l3-31q0-22 15-23l60-3q20-1 20 24l-2 31-61 17Z"/>
+    <path d="M784 262q16 0 16 24l1 45M831 260q21-2 21 24l-1 33" fill="none"/>
+    <path d="M768 286q2-21 15-21t15 22l1 40-33-2Z"/>
+    <path d="M738 270l61 13-1 43-58-9Z"/>
+    <path d="M739 316l26-25 34 32m-61-53 28 31 33-18"/>
+    <path d="M745 289l54-6 1 43-42 12Z"/>
+    <path d="M758 338l17-38 25 26m-55-37 37 25 17-31"/>
+    <path d="M808 299V239h15v9l-12 2v49Z"/>
+    <ellipse cx="810" cy="300" rx="4" ry="6"/>
+  </g>
+  <g text-anchor="middle" fill="#373737" font-family="Arial, sans-serif" font-weight="bold" font-size="16">
+    <text x="177" y="394">Создать/загрузить отчет</text>
+    <text x="385" y="394">Проверить</text>
+    <text x="589" y="394">Отправить</text>
+    <text x="800" y="394">Получить ответ</text>
+  </g>
+</svg>

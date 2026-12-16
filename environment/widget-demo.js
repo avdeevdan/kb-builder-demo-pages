@@ -5,6 +5,7 @@ function createWidgetDemo(root, back, config) {
 <link rel="stylesheet" href="vendor/ui-kit/components/button/button.css">
 <link rel="stylesheet" href="vendor/ui-kit/components/toolbar/toolbar.css">
 <link rel="stylesheet" href="demo/catalog.css">
+<link rel="stylesheet" href="environment/widget-plus.css">
 <link rel="stylesheet" href="widgets/navigation/property-editor.css">
 <link rel="stylesheet" href="widgets/navigation/chips.css">
 <link rel="stylesheet" href="widgets/navigation/navigation.css">
@@ -16,12 +17,12 @@ ${config.styles || ""}
     <div class="kb selected">
       <div class="kb-tools tb tb--style-info" role="toolbar" aria-label="${config.title}">
         <button class="tb__btn" aria-label="Назад"><span class="tb__icon">&#xe9a9;</span></button>
-        <button class="tb__btn" aria-label="Размер" ${embedded ? 'aria-haspopup="dialog"' : ''}><span class="tb__icon" aria-hidden="true">&#xE63E;</span></button>
         <button class="tb__btn" aria-label="Настройки"><span class="tb__icon">&#xe75d;</span></button>
+        <button class="tb__btn" aria-label="Размер" ${embedded ? 'aria-haspopup="dialog"' : ''}><span class="tb__icon" aria-hidden="true">&#xE63E;</span></button>
         <button class="tb__btn tb__btn--delete" aria-label="Удалить"><span class="tb__icon">&#xeb72;</span></button>
         <button class="tb__btn" aria-label="Ещё" popovertarget="more"><span class="tb__icon">&#xeab4;</span></button>
       </div>
-      <div class="kb-frame"><i></i><i></i><i></i><i></i></div>
+      <div class="kb-frame"><button type="button" class="wg__plus wg__plus--up" aria-label="Добавить виджет сверху"></button><button type="button" class="wg__plus wg__plus--left" aria-label="Добавить виджет слева"></button><button type="button" class="wg__plus wg__plus--down" aria-label="Добавить виджет снизу"></button><button type="button" class="wg__plus wg__plus--right" aria-label="Добавить виджет справа"></button></div>
       ${embedded ? '' : config.sample}
     </div>
     <button id="restore" hidden>Вернуть ${config.object}</button>
@@ -105,6 +106,32 @@ ${config.styles || ""}
   `;
   const $ = selector => root.querySelector(selector);
   const form = $('form');
+  const header = form.querySelector('.pe__head');
+  let drag;
+  header.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('button, .pe__cmds')) return;
+    const rect = form.getBoundingClientRect();
+    drag = {x:event.clientX, y:event.clientY, rect};
+    header.setPointerCapture(event.pointerId);
+  };
+  header.onlostpointercapture = () => { drag = null; };
+  header.onpointermove = event => {
+    if (!drag || !header.hasPointerCapture(event.pointerId)) return;
+    const {x, y, rect} = drag;
+    const dx = event.clientX - x, dy = event.clientY - y;
+    if (!form.matches(':popover-open')) {
+      if (Math.hypot(dx, dy) < 3) return;
+      // Верхний слой позволяет выйти за область прокрутки холста.
+      form.popover = 'manual';
+      form.showPopover();
+      form.style.setProperty('--panel-scale', rect.width / form.getBoundingClientRect().width);
+    }
+    const zoom = form.currentCSSZoom || 1;
+    const left = Math.max(160 - rect.width, Math.min(innerWidth - 80, rect.left + dx));
+    const top = Math.max(0, Math.min(innerHeight - 44, rect.top + dy));
+    form.style.setProperty('--panel-x', left / zoom + 'px');
+    form.style.setProperty('--panel-y', top / zoom + 'px');
+  };
   for (const button of form.querySelectorAll('.choice, .position-value, .pe__dim-unit')) {
     button.classList.add('btn', 'btn--size-m', 'btn--link',
       button.matches('.pe__dim-unit') ? 'btn--style-label' : 'btn--style-link');
@@ -184,6 +211,88 @@ ${config.styles || ""}
   const initialWidth = (embedded?.search || embedded?.article) ? 'fill' : 'px';
   const initialHeight = config.initialHeightMode ?? 'auto';
   const modes = {width:initialWidth, height:initialHeight};
+  const canResize = config.resizeEdges && !embedded;
+
+  function resizeBounds() {
+    const sample = widget.parentElement;
+    const padding = getComputedStyle(sample);
+    const margins = getComputedStyle(widget);
+    const available = sample.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight)
+      - parseFloat(margins.marginLeft) - parseFloat(margins.marginRight);
+    return {
+      available,
+      width: widget.offsetWidth,
+      height: content.offsetHeight,
+      left: parseFloat(widget.style.left) || 0
+    };
+  }
+
+  function resizeInline(side, delta, bounds) {
+    const {available, width, left} = bounds;
+    const right = left + width;
+    const limit = Math.min(maxWidth, side === 'left' ? right : available - left);
+    const minWidth = 220;
+    const requested = width + (side === 'left' ? -delta : delta);
+    const nextWidth = Math.round(Math.max(minWidth, Math.min(limit, requested)));
+    widget.style.left = (side === 'left' ? right - nextWidth : left) + 'px';
+    modes.width = 'px';
+    fields.width.min = minWidth;
+    fields.width.max = maxWidth;
+    fields.width.value = nextWidth;
+    update();
+  }
+
+  function resizeEdge(side, delta, bounds) {
+    if (side === 'down') {
+      modes.height = 'px';
+      fields.height.value = Math.max(defaults.minHeight, Math.round(bounds.height + delta));
+      update();
+    } else {
+      resizeInline(side, delta, bounds);
+    }
+  }
+
+  if (canResize) {
+    for (const [side, label] of [['left', 'Изменить ширину слева'], ['right', 'Изменить ширину справа'], ['down', 'Изменить высоту снизу']]) {
+      const vertical = side === 'down';
+      const coordinate = vertical ? 'clientY' : 'clientX';
+      const [backward, forward] = vertical ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
+      const handle = widget.querySelector('.wg__plus--' + side);
+      handle.className = 'widget-resize-handle widget-resize-handle--' + side;
+      handle.ariaLabel = label;
+      let drag;
+      handle.onpointerdown = event => {
+        if (event.button !== 0 || !event.isPrimary) return;
+        const bounds = resizeBounds();
+        drag = {
+          ...bounds,
+          start: event[coordinate],
+          scale: widget.getBoundingClientRect().width / bounds.width
+        };
+        handle.setPointerCapture(event.pointerId);
+      };
+      handle.onpointermove = event => {
+        if (drag && handle.hasPointerCapture(event.pointerId)) {
+          const delta = event[coordinate] - drag.start;
+          if (delta || widget.classList.contains('is-resizing')) {
+            widget.classList.add('is-resizing');
+            resizeEdge(side, delta / drag.scale, drag);
+          }
+        }
+      };
+      handle.onlostpointercapture = () => {
+        drag = null;
+        widget.classList.remove('is-resizing');
+      };
+      handle.onkeydown = event => {
+        if (event.key !== backward && event.key !== forward) return;
+        event.preventDefault();
+        const step = event.shiftKey ? 10 : 1;
+        resizeEdge(side, event.key === backward ? -step : step, resizeBounds());
+      };
+    }
+  }
+
   function update() {
     const width = modes.width === 'fill' ? '100%' : modes.width === 'auto' ? 'max-content' :
       (fields.width.value || defaults.width) + (modes.width === 'percent' ? '%' : 'px');
@@ -198,6 +307,10 @@ ${config.styles || ""}
         const input = fields[prop + (button.ariaExpanded === 'true' ? side : axis)];
         target.style[prop + side] = Math.max(0, Number(input.value) || 0) + 'px';
       }
+    }
+    if (canResize && widget.style.left && widget.offsetWidth) {
+      const {available, width, left} = resizeBounds();
+      widget.style.left = Math.max(0, Math.min(left, available - width)) + 'px';
     }
     instance.update();
     for (const axis of ['width','height']) {
@@ -260,6 +373,7 @@ ${config.styles || ""}
   form.onreset = () => queueMicrotask(() => {
     modes.width = initialWidth;
     modes.height = initialHeight;
+    if (canResize) widget.style.removeProperty('left');
     fields.width.min = 220;
     fields.width.max = maxWidth;
     update();
@@ -269,6 +383,8 @@ ${config.styles || ""}
   const sizeButton = $('.kb-tools [aria-label="Размер"]');
   const settings = $('.settings');
   function closeSettings() {
+    form.removeAttribute('popover');
+    form.style.removeProperty('--panel-scale');
     settings.hidden = true;
     gear.setAttribute('aria-expanded', 'false');
     sizeButton.setAttribute('aria-expanded', 'false');
@@ -298,7 +414,7 @@ ${config.styles || ""}
   gear.onclick = () => openSettings(false);
   sizeButton.onclick = () => openSettings(true);
   settings.onkeydown = event => {
-    if (embedded && event.key === 'Escape' && !root.querySelector(':popover-open')) closeSettings();
+    if (embedded && event.key === 'Escape' && !root.querySelector(':popover-open:not(.pe)')) closeSettings();
   };
   $('.tb__btn--delete').onclick = () => {
     widget.hidden = true;

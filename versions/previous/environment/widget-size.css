@@ -1,0 +1,19 @@
+.pe .dimensions { display:grid; gap:8px; grid-auto-rows:24px; align-items:center; grid-template-columns:max-content 1fr 24px; }
+.dimensions label { grid-column:1; }
+.dimensions .pe__dim { width:130px; height:24px; }
+.pe__dim-value:read-only { color:var(--text-readonly_text-color); }
+.pe__dim-value[data-mode="px"] { color:var(--text-text-color); }
+.pe__dim-value::-webkit-inner-spin-button { appearance:none; }
+
+.pe__dim > button.pe__dim-unit.btn--link {
+  height: auto;
+  color: var(--btn-fg);
+}
+.pe__dim-unit.btn--link:is(:hover, :focus-visible) .btn__caption {
+  color: var(--text-label_hover_text-color);
+  text-decoration: underline;
+}
+.stage.embedded .settings.direct-size {
+  inset: var(--size-top) auto auto var(--size-left);
+  z-index: 4;
+}

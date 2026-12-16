@@ -1,0 +1,322 @@
+function createWidgetDemo(root, back, config) {
+  const {defaults, embedded, maxWidth = 520} = config;
+  root.innerHTML = `
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="vendor/ui-kit/components/button/button.css">
+<link rel="stylesheet" href="vendor/ui-kit/components/toolbar/toolbar.css">
+<link rel="stylesheet" href="demo/catalog.css">
+<link rel="stylesheet" href="widgets/navigation/property-editor.css">
+<link rel="stylesheet" href="widgets/navigation/chips.css">
+<link rel="stylesheet" href="widgets/navigation/navigation.css">
+<link rel="stylesheet" href="widgets/navigation/tree.css">
+<link rel="stylesheet" href="environment/widget-size.css">
+${config.styles || ""}
+<main class="stage${embedded ? ' embedded' : ''}">
+  <section class="sample">
+    <div class="kb selected">
+      <div class="kb-tools tb tb--style-info" role="toolbar" aria-label="${config.title}">
+        <button class="tb__btn" aria-label="Назад"><span class="tb__icon">&#xe9a9;</span></button>
+        <button class="tb__btn" aria-label="Размер" ${embedded ? 'aria-haspopup="dialog"' : ''}><span class="tb__icon" aria-hidden="true">&#xE63E;</span></button>
+        <button class="tb__btn" aria-label="Настройки"><span class="tb__icon">&#xe75d;</span></button>
+        <button class="tb__btn tb__btn--delete" aria-label="Удалить"><span class="tb__icon">&#xeb72;</span></button>
+        <button class="tb__btn" aria-label="Ещё" popovertarget="more"><span class="tb__icon">&#xeab4;</span></button>
+      </div>
+      <div class="kb-frame"><i></i><i></i><i></i><i></i></div>
+      ${embedded ? '' : config.sample}
+    </div>
+    <button id="restore" hidden>Вернуть ${config.object}</button>
+    <div id="more" popover><button id="widget-action">${config.actionTitle}</button></div>
+  </section>
+  <section class="settings">
+    <form class="pe">
+      <header class="pe__head">
+        <button type="button" class="pe__back" aria-label="Назад">&#xEB9E;</button>
+        <span class="pe__name pe__name--static">${config.title}</span>
+        <div class="pe__cmds">
+          <button type="reset" class="pe__reset" aria-label="Сбросить настройки">&#xe629;</button>
+          <button type="button" disabled class="pe__done" aria-label="Применить">&#xe75e;</button>
+          <button type="button" disabled class="pe__close" aria-label="Закрыть">&#xe66c;</button>
+        </div>
+      </header>
+      <div class="pe__body">
+        <div class="pe__card properties">
+          ${config.properties}
+        </div>
+        <div class="pe__card dimensions">
+          <label class="pe__label" for="width">Ширина</label>
+          <div class="pe__dim"><input id="width" name="width" class="pe__dim-value" type="number" min="220" max="${maxWidth}" readonly><button type="button" class="pe__dim-unit" data-axis="width"><span class="btn__caption">px</span></button></div>
+          <button type="button" class="pe__arrow" aria-label="Размер виджета"></button>
+          <label class="pe__label" for="height">Высота</label>
+          <div class="pe__dim"><input id="height" name="height" class="pe__dim-value" type="number" min="${defaults.minHeight}" readonly><button type="button" class="pe__dim-unit" data-axis="height"><span class="btn__caption">по контенту</span></button></div>
+        </div>
+          <svg width="0" height="0" style="position:absolute"><symbol id="i-pad-h" viewBox="0 0 12 12"><g fill="currentColor"><rect x="0" y="1" width="1" height="10" rx=".5"/><rect x="11" y="1" width="1" height="10" rx=".5"/></g><rect x="3.5" y="3.5" width="5" height="5" rx="1.5" fill="none" stroke="currentColor"/></symbol>                        <symbol id="i-pad-v" viewBox="0 0 12 12"><g fill="currentColor"><rect x="1" y="0" width="10" height="1" rx=".5"/><rect x="1" y="11" width="10" height="1" rx=".5"/></g><rect x="3.5" y="3.5" width="5" height="5" rx="1.5" fill="none" stroke="currentColor"/></symbol></svg>
+        <div class="pe__card social-size__position" role="group" aria-labelledby="socialSizePositionTitle">
+          <div class="pe__title" id="socialSizePositionTitle">Положение</div>
+          <div class="pe__rows">
+            <div class="pe__row">
+              <span class="pe__label" id="socialSizeVerticalLabel">По вертикали</span>
+              <button type="button" disabled class="position-value" aria-labelledby="socialSizeVerticalLabel socialSizeVerticalValue"><span class="btn__caption" id="socialSizeVerticalValue">По умолчанию</span></button>
+            </div>
+            <div class="pe__row">
+              <span class="pe__label" id="socialSizeHorizontalLabel">По горизонтали</span>
+              <button type="button" disabled class="position-value" aria-labelledby="socialSizeHorizontalLabel socialSizeHorizontalValue"><span class="btn__caption" id="socialSizeHorizontalValue">По умолчанию</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="pe__card" id="widgetSpacing">
+          <div class="pe__title">Отступы</div>
+          <div class="social-size__spacing" id="socialSpacingGrid">
+            <span class="pe__label">Внутренние</span>
+            <div class="social-size__axes">
+              <label class="pe__num" title="Слева / справа"><svg class="social-size__axis" width="12" height="12" aria-hidden="true"><use href="#i-pad-h"/></svg><input value="0" class="pe__num-value" name="paddingInline" aria-label="Внутренние слева / справа"></label>
+              <label class="pe__num" title="Сверху / снизу"><svg class="social-size__axis" width="12" height="12" aria-hidden="true"><use href="#i-pad-v"/></svg><input value="0" class="pe__num-value" name="paddingBlock" aria-label="Внутренние сверху / снизу"></label>
+            </div>
+            <div class="social-size__sides" id="socialPaddingSides" hidden>
+              <input value="0" class="social-size__side--top" name="paddingTop" inputmode="decimal" aria-label="Внутренний отступ сверху">
+              <input value="0" class="social-size__side--left" name="paddingLeft" inputmode="decimal" aria-label="Внутренний отступ слева">
+              <input value="0" class="social-size__side--right" name="paddingRight" inputmode="decimal" aria-label="Внутренний отступ справа">
+              <input value="0" class="social-size__side--bottom" name="paddingBottom" inputmode="decimal" aria-label="Внутренний отступ снизу">
+            </div>
+            <button type="button" class="social-size__space-toggle" data-spacing="padding" aria-expanded="false" aria-controls="socialPaddingSides" aria-label="Внутренние отступы по сторонам">&#xEBCE;</button>
+            <span class="pe__label">Внешние</span>
+            <div class="social-size__axes">
+              <label class="pe__num" title="Слева / справа"><svg class="social-size__axis" width="12" height="12" aria-hidden="true"><use href="#i-pad-h"/></svg><input value="0" class="pe__num-value" name="marginInline" aria-label="Внешние слева / справа"></label>
+              <label class="pe__num" title="Сверху / снизу"><svg class="social-size__axis" width="12" height="12" aria-hidden="true"><use href="#i-pad-v"/></svg><input value="0" class="pe__num-value" name="marginBlock" aria-label="Внешние сверху / снизу"></label>
+            </div>
+            <div class="social-size__sides" id="socialMarginSides" hidden>
+              <input value="0" class="social-size__side--top" name="marginTop" inputmode="decimal" aria-label="Внешний отступ сверху">
+              <input value="0" class="social-size__side--left" name="marginLeft" inputmode="decimal" aria-label="Внешний отступ слева">
+              <input value="0" class="social-size__side--right" name="marginRight" inputmode="decimal" aria-label="Внешний отступ справа">
+              <input value="0" class="social-size__side--bottom" name="marginBottom" inputmode="decimal" aria-label="Внешний отступ снизу">
+            </div>
+            <button type="button" class="social-size__space-toggle" data-spacing="margin" aria-expanded="false" aria-controls="socialMarginSides" aria-label="Внешние отступы по сторонам">&#xEBCE;</button>
+          </div>
+        </div>
+        <div class="pe__chips">
+          ${['Фон','Тень','Границы','Скругления'].map(name => '<button type="button" disabled class="chips chips--optional">'+name+'</button>').join('')}
+        </div>
+      </div>
+    </form>
+  </section>
+  <section class="examples is-read">
+    ${embedded ? '' : config.examples}
+  </section>
+</main>
+  `;
+  const $ = selector => root.querySelector(selector);
+  const form = $('form');
+  for (const button of form.querySelectorAll('.choice, .position-value, .pe__dim-unit')) {
+    button.classList.add('btn', 'btn--size-m', 'btn--link',
+      button.matches('.pe__dim-unit') ? 'btn--style-label' : 'btn--style-link');
+    if (button.matches('.position-value')) button.disabled = false;
+  }
+  const fields = form.elements;
+  const widget = embedded?.widget || $('.sample .kb');
+  const destination = $('#destination');
+  if (destination) {
+    destination.textContent = sitePages.find(page => page.id === Number(destination.dataset.page)).name;
+    choice(destination, sitePages.map(page => page.name));
+  }
+  const instance = config.mount($, choice, embedded);
+  const content = instance.content;
+  fields.width.defaultValue = defaults.width;
+  fields.height.defaultValue = defaults.height;
+  function choice(trigger, values, onSelect) {
+    const menu = document.createElement('div');
+    menu.className = 'choices';
+    menu.popover = 'auto';
+    form.append(menu);
+    trigger.popoverTargetElement = menu;
+    const caption = trigger.querySelector('.btn__caption') || trigger;
+    const initial = caption.textContent;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'dismiss';
+    close.ariaLabel = 'Закрыть';
+    close.innerHTML = '&#xe66c;';
+    close.onclick = () => menu.hidePopover();
+    for (const value of values) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'option';
+      item.textContent = value;
+      if (trigger === destination) item.setAttribute('aria-disabled', 'true');
+      else item.onclick = () => {
+        caption.textContent = value;
+        onSelect?.(value);
+        menu.hidePopover();
+      };
+      menu.append(item);
+    }
+    menu.append(close);
+    menu.onbeforetoggle = event => {
+      if (event.newState !== 'open') return;
+      for (const item of menu.querySelectorAll('.option')) {
+        item.ariaPressed = String(item.textContent === caption.textContent);
+      }
+      const rect = trigger.getBoundingClientRect();
+      menu.style.left = rect.left - 30 + 'px';
+      menu.style.top = rect.top + rect.height / 2 - 24 + 'px';
+    };
+    form.addEventListener('reset', () => caption.textContent = initial);
+    return menu;
+  }
+  $('.stage').addEventListener('scroll', () => {
+    form.querySelectorAll(':popover-open').forEach(menu => menu.hidePopover());
+  });
+  const spacing = [...form.querySelectorAll('[data-spacing]')];
+  for (const button of spacing) {
+    button.onclick = () => {
+      const sides = button.previousElementSibling;
+      const axes = sides.previousElementSibling;
+      const expand = sides.hidden;
+      if (expand) {
+        for (const input of sides.children) {
+          input.value = axes.children[/Top|Bottom/.test(input.name) ? 1 : 0].querySelector('input').value;
+        }
+      }
+      sides.hidden = !expand;
+      axes.hidden = expand;
+      button.ariaExpanded = String(expand);
+      update();
+    };
+  }
+  const initialWidth = (embedded?.search || embedded?.article) ? 'fill' : 'px';
+  const initialHeight = config.initialHeightMode ?? 'auto';
+  const modes = {width:initialWidth, height:initialHeight};
+  function update() {
+    const width = modes.width === 'fill' ? '100%' : modes.width === 'auto' ? 'max-content' :
+      (fields.width.value || defaults.width) + (modes.width === 'percent' ? '%' : 'px');
+    if (embedded?.setWidth) embedded.setWidth(width);
+    else widget.style.width = width;
+    content.style.height = modes.height === 'auto' ? 'auto' : fields.height.value + 'px';
+    for (const button of spacing) {
+      const prop = button.dataset.spacing;
+      const target = prop === 'padding' ? content : widget;
+      for (const side of ['Top','Right','Bottom','Left']) {
+        const axis = /Top|Bottom/.test(side) ? 'Block' : 'Inline';
+        const input = fields[prop + (button.ariaExpanded === 'true' ? side : axis)];
+        target.style[prop + side] = Math.max(0, Number(input.value) || 0) + 'px';
+      }
+    }
+    instance.update();
+    for (const axis of ['width','height']) {
+      const mode = modes[axis];
+      for (const option of form.querySelectorAll(`.units[data-axis-name="${axis}"] button`)) {
+        option.ariaPressed = String(option.dataset.mode === mode);
+      }
+      const input = fields[axis];
+      input.dataset.mode = mode;
+      input.readOnly = !form.classList.contains('sizing') || mode === 'auto' || mode === 'fill';
+      input.nextElementSibling.querySelector(".btn__caption").textContent = {auto:'по контенту',fill:'заполнить',percent:'%',px:'px'}[mode];
+      if (mode === 'auto' || mode === 'fill') input.value = axis === 'height' ? content.offsetHeight : widget.offsetWidth;
+    }
+  }
+  function sizeEditor(open) {
+    sizeButton.setAttribute('aria-expanded', String(open));
+    form.classList.toggle('sizing', open);
+    $('.pe__name').textContent = open ? 'Размер' : config.title;
+    $('.pe__back').onclick = () => openSettings(false);
+    update();
+  }
+  $('.pe__arrow').onclick = () => sizeEditor(!form.classList.contains('sizing'));
+  for (const trigger of form.querySelectorAll('[data-axis]')) {
+    const axis = trigger.dataset.axis;
+    const menu = document.createElement('div');
+    menu.className = 'units';
+    menu.dataset.axisName = axis;
+    menu.popover = 'auto';
+    form.append(menu);
+    trigger.popoverTargetElement = menu;
+    menu.onbeforetoggle = () => {
+      const rect = trigger.getBoundingClientRect();
+      menu.style.left = rect.left + 'px';
+      menu.style.top = rect.bottom + 'px';
+    };
+    const options = {px:'фиксированная (px)', auto:'по контенту (auto)'};
+    if (axis === 'width') Object.assign(options,{percent:'относительная (%)',fill:'заполнить'});
+    for (const [mode, title] of Object.entries(options)) {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'option';
+      option.dataset.mode = mode;
+      option.textContent = title;
+      option.onclick = () => {
+        const input = fields[axis];
+        modes[axis] = mode;
+        if (axis === 'width') {
+          input.min = mode === 'percent' ? 1 : 220;
+          input.max = mode === 'percent' ? 100 : maxWidth;
+          input.value = mode === 'percent' ? Math.round(widget.offsetWidth / (widget.parentElement.clientWidth - 80) * 100) : widget.offsetWidth;
+        }
+        menu.hidePopover();
+        update();
+      };
+      menu.append(option);
+    }
+  }
+  form.oninput = update;
+  form.onsubmit = event => event.preventDefault();
+  form.onreset = () => queueMicrotask(() => {
+    modes.width = initialWidth;
+    modes.height = initialHeight;
+    fields.width.min = 220;
+    fields.width.max = maxWidth;
+    update();
+  });
+  $('.kb-tools [aria-label="Назад"]').onclick = back;
+  const gear = $('.kb-tools [aria-label="Настройки"]');
+  const sizeButton = $('.kb-tools [aria-label="Размер"]');
+  const settings = $('.settings');
+  function closeSettings() {
+    settings.hidden = true;
+    gear.setAttribute('aria-expanded', 'false');
+    sizeButton.setAttribute('aria-expanded', 'false');
+    root.querySelectorAll(':popover-open').forEach(menu => menu.hidePopover());
+  }
+  if (embedded) {
+    closeSettings();
+    for (const button of form.querySelectorAll('.pe__done, .pe__close')) {
+      button.disabled = false;
+      button.onclick = closeSettings;
+    }
+    $('.tb__btn--delete').disabled = true;
+  }
+  function openSettings(directSize) {
+    if (embedded) {
+      settings.hidden = false;
+      gear.setAttribute('aria-expanded', String(!directSize));
+      settings.classList.toggle('direct-size', directSize);
+      if (directSize) {
+        const toolbar = sizeButton.closest('.kb-tools');
+        settings.style.setProperty('--size-left', toolbar.offsetLeft + sizeButton.offsetLeft + 'px');
+        settings.style.setProperty('--size-top', toolbar.offsetTop + toolbar.offsetHeight + 4 + 'px');
+      }
+    }
+    sizeEditor(directSize);
+  }
+  gear.onclick = () => openSettings(false);
+  sizeButton.onclick = () => openSettings(true);
+  settings.onkeydown = event => {
+    if (embedded && event.key === 'Escape' && !root.querySelector(':popover-open')) closeSettings();
+  };
+  $('.tb__btn--delete').onclick = () => {
+    widget.hidden = true;
+    $('#restore').hidden = false;
+    form.hidden = true;
+  };
+  $('#restore').onclick = () => {
+    widget.hidden = false;
+    $('#restore').hidden = true;
+    form.hidden = false;
+  };
+  $('#widget-action').onclick = () => {
+    instance.action();
+    $('#more').hidePopover();
+  };
+  new ResizeObserver(() => {
+    if (content.offsetHeight && modes.height === 'auto') fields.height.value = content.offsetHeight;
+  }).observe(content);
+  update();
+  return {closeSettings};
+}

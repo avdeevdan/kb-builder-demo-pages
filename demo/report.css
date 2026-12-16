@@ -1,13 +1,3 @@
-.kb[data-base="report"] .kb-columns { grid-template-rows: minmax(0, 1fr); }
-.kb[data-base="report"] :is(.kb-stack, .kb-navigation, .kb-article-slot) { min-height: 0; }
-.kb[data-base="report"] .kb-search-slot { flex: none; }
-.kb[data-base="report"] .kb-article-slot { flex: 1; }
-.kb[data-base="report"] :is(nav, .kb-article) {
-  max-height: 100%;
-  overflow: auto;
-  scrollbar-width: none;
-  overscroll-behavior: contain;
-}
 .kb[data-base="report"] .kb-row:first-child { margin-top: 8px; }
 .kb[data-base="report"] .kb-row:last-child { margin-bottom: 8px; }
 .kb[data-base="report"] .is-folder .entry::after,

@@ -1,5 +1,22 @@
 // Данные корневого уровня по макету. Пары контуров — тёмный и синий.
 const knowledgeCatalog = {
+  navigationRows: [
+    { title: 'Все о Saby' },
+    { index: 0, title: 'Отчетность', code: 'report' },
+    { index: 1, title: 'Бухгалтерия', code: 'bu' },
+    { index: 2, title: 'Документооборот', code: 'docs' },
+    { index: 3, title: 'Транспорт и логистика', code: 'tms' },
+    { index: 12, title: 'Маркировка и госсистемы' },
+    { index: 4, title: 'Все о компаниях', code: 'profile' },
+    { index: 5, title: 'Торги и закупки', code: 'trade' },
+    { index: 6, title: 'CRM для продаж', code: 'crm' },
+    { index: 7, title: 'Электронная подпись' },
+    { index: 8, title: 'Розница, Horeca и услуги', folder: true },
+    { index: 10, title: 'Персонал и коммуникации', folder: true },
+    { index: 9, title: 'Отраслевые решения', folder: true },
+    { index: 11, title: 'Сервис-деск и администрирование', folder: true },
+    { index: 13, title: 'Дополнительные возможности', folder: true },
+  ],
   title: 'Руководство пользователя',
   bases: [
     ['Saby Report — Отчетность через интернет', 'M41 19a9 9 0 0 1 18 0 M2 89l14 14 M92 98a9 9 0 0 1 18 0', 'M18 28h15l17 38 17-38h15 M22 45H3q2 36 39 38l-8 17m44-55h19q-2 36-39 38l8 17'],

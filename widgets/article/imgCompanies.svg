@@ -1,0 +1,21 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="22.5882" height="22.5882" viewBox="0 0 22.5882 22.5882" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="companies">
+<g id="Rectangle 3338">
+<rect x="5.17647" y="13.1765" width="2.35294" height="0.705882" fill="#333333"/>
+<rect x="5.17647" y="13.1765" width="2.35294" height="0.705882" fill="#0A85E6"/>
+</g>
+<g id="Rectangle 3346">
+<rect x="5.17647" y="15.5294" width="2.35294" height="0.705882" fill="#333333"/>
+<rect x="5.17647" y="15.5294" width="2.35294" height="0.705882" fill="#0A85E6"/>
+</g>
+<mask id="stroke0_0_538" fill="white">
+<path d="M8.94118 6.98155C8.94118 5.65329 9.86696 4.50463 11.1649 4.22246L19.7647 2.35294V20.2353H8.94118V6.98155Z"/>
+</mask>
+<path id="Rectangle 3326" d="M19.7647 2.35294L11.1649 4.22246C9.86696 4.50463 8.94118 5.65329 8.94118 6.98155V20.2353H19.7647V2.35294Z" stroke-width="1.69412" stroke="#333333" mask="url(#stroke0_0_538)"/>
+<rect id="Rectangle 3341" x="11.7647" y="8" width="5.17647" height="0.705882" fill="#333333"/>
+<rect id="Rectangle 3344" x="11.7647" y="11.7647" width="5.17647" height="0.705882" fill="#333333"/>
+<rect id="Rectangle 3345" x="11.7647" y="15.5294" width="5.17647" height="0.705882" fill="#333333"/>
+<path id="Subtract" d="M7.52958 11.5296H3.94169V19.2942H3.52958V20.2356H3.23564V11.2942L3.2454 11.1995C3.28308 11.0157 3.42774 10.8708 3.61162 10.8333L3.70634 10.8235H7.52958V11.5296ZM10.0589 20.2356H9.88212V10.8235H10.0589V20.2356Z" fill="#0A85E6"/>
+<line id="Line 1" x1="1.88235" y1="19.8118" x2="20.7059" y2="19.8118" stroke-width="0.847059" stroke="#333333"/>
+</g>
+</svg>

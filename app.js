@@ -1,8 +1,37 @@
 const sitePages = [
   { id: 1, name: 'Главная', home: true, layoutMode: 'Каталог баз знаний' },
-  { id: 2, name: 'База знаний', layoutMode: 'База знаний', base: 'report' },
-  { id: 3, name: 'Поиск в каталоге', layoutMode: 'Поиск' },
+  { id: 2, name: 'База знаний', layoutMode: 'База знаний', previewBase: 'bu' },
+  { id: 3, name: 'Поиск', layoutMode: 'Поиск' },
 ];
+
+const emptyMessages = {
+    navigation: {
+      catalog: 'Укажите раздел, чтобы отобразить список баз знаний.',
+      base: 'Разделы базы знаний, выбранной на Главной, определятся автоматически.\nВыберите нужную вам базу знаний в настройках Раскладки.',
+      results: 'Отобразятся только те разделы, статьи которых найдены при поиске.\nЧтобы ограничить поиск, выберите нужную базу знаний в настройках Раскладки.',
+    },
+    articles: {
+      base: 'Статьи автоматически определятся из базы знаний, выбранной на Главной.\nДля отображения нужных вам статей укажите базу знаний в настройках Раскладки.',
+      results: 'Автоматически отобразятся найденные статьи. Выберите базу знаний в Раскладке, если хотите ограничить поиск.',
+    },
+  };
+
+function setWidgetEmpty(target, message) {
+  target.querySelector(':scope > .widget-empty-description')?.remove();
+  if (!message) {
+    delete target.dataset.empty;
+    return;
+  }
+  target.dataset.empty = message;
+  const description = document.createElement('div');
+  description.className = 'widget-empty-description';
+  for (const sentence of message.split('\n')) {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = sentence;
+    description.append(paragraph);
+  }
+  target.append(description);
+}
 
 (function () {
   'use strict';
@@ -15,7 +44,6 @@ const sitePages = [
     mode: 'edit',
     onMode: mode => $('stage').classList.toggle('is-read', mode === 'read'),
     history: { undo: true, redo: false, reset: true, layout: true, preview: true },
-    zoom: 100,
     revision: { date: '29 сен', editing: true, image: 'assets/avatar.png' },
     onClose: () => {
       if (header.mode === 'edit') header.setMode('read');
@@ -23,16 +51,52 @@ const sitePages = [
     },
   });
 
-  LeftSidebar.mount($('lsb'), {
+  // Масштаб пока меняется только при закреплении и сворачивании панели.
+  $('header').addEventListener('click', event => {
+    if (event.target.closest('.bhd__zoom')) event.stopPropagation();
+  }, true);
+  function fitPage(docked) {
+    const zoom = docked ? 95 : 100;
+    $('page').style.setProperty('--page-scale', zoom / 100);
+    header.setZoom(zoom);
+  }
+  const pages = LeftSidebar.mount($('lsb'), {
     pages: sitePages,
     active: 1,
+    onDock: fitPage,
     onSelect: page => $('page').dispatchEvent(new CustomEvent('site-page', {detail: page})),
   });
+  fitPage(!pages.floating);
+  $('page').addEventListener('open-site-page', event => pages.select(event.detail));
 
-  /* Доступны переходы и закрепление панели. */
+  const splitter = $('lsb').querySelector('.pages-resizer');
+  const panel = $('lsb').querySelector('.lsb__panel');
+  function resizePanel(width) {
+    const value = Math.max(+splitter.ariaValueMin, Math.min(+splitter.ariaValueMax, Math.round(width)));
+    panel.style.width = value + 'px';
+    splitter.ariaValueNow = value;
+  }
+  let grabOffset;
+  splitter.onpointerdown = event => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    grabOffset = event.clientX - panel.getBoundingClientRect().right;
+    splitter.setPointerCapture(event.pointerId);
+  };
+  splitter.onpointermove = event => {
+    if (splitter.hasPointerCapture(event.pointerId)) {
+      resizePanel(event.clientX - grabOffset - panel.getBoundingClientRect().left);
+    }
+  };
+  splitter.onkeydown = event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    resizePanel(panel.offsetWidth + (event.key === 'ArrowLeft' ? -10 : 10));
+  };
+
+  /* Доступны переходы, закрепление и изменение ширины панели. */
   ['click', 'dblclick', 'mousedown', 'contextmenu', 'keydown'].forEach((t) =>
     $('lsb').addEventListener(t, (e) => {
-      if (e.target.closest('.lsb__toggle') || (t === 'click' && e.target.closest('.lsb__page'))) return;
+      if (e.target.closest('.lsb__toggle, .pages-resizer') || (t === 'click' && e.target.closest('.lsb__page'))) return;
       e.stopPropagation();
       e.preventDefault();
     }, true));
@@ -79,7 +143,90 @@ const sitePages = [
       } else {
         widgetScreen.textContent = title || '';
       }
+      showWidgetOptions(scenario);
     },
     value: { scenario: 'one' },
   });
+
+  const options = document.createElement('div');
+  options.className = 'widget-options';
+  options.hidden = true;
+  options.addEventListener('click', event => event.stopPropagation());
+  document.querySelector('[data-scenario="navigation"]').closest('.df-card').append(options);
+
+  widgetScreen.addEventListener('search-mode', event => {
+    const state = states.get('search');
+    state.mode = event.detail;
+    for (const radio of options.querySelectorAll('[name="widget-mode"]')) {
+      radio.checked = radio.value === state.mode;
+      radio.closest('.df-radio').classList.toggle('is-on', radio.checked);
+    }
+  });
+
+  const states = new Map();
+  const layouts = {
+    catalog: 'Каталог баз знаний',
+    base: 'База знаний',
+    results: 'Результаты поиска',
+  };
+  function showWidgetOptions(scenario) {
+    options.hidden = !widgetTitles[scenario];
+    if (options.hidden) return;
+    const messages = emptyMessages[scenario];
+    const isSearch = scenario === 'search';
+    const state = states.get(scenario) || {fill: 'typical', layout: isSearch ? null : Object.keys(messages)[0]};
+    states.set(scenario, state);
+    const host = widgetScreen.firstElementChild;
+    function render() {
+      if (isSearch) {
+        host.searchPreview.setMode(state.mode);
+        return;
+      }
+      host.dataset.layout = state.layout;
+      if (scenario === 'navigation') host.setNavigationLayout(state.layout);
+      const empty = state.fill === 'empty';
+      for (const target of host.shadowRoot.querySelectorAll('.kb > :is(nav, .kb-article)')) {
+        setWidgetEmpty(target, empty ? messages[state.layout] : '');
+      }
+    }
+
+    options.replaceChildren();
+    function group(title, name, items) {
+      const heading = document.createElement('div');
+      heading.className = 'df-group';
+      heading.textContent = title;
+      const list = document.createElement('div');
+      list.className = 'df-options';
+      list.setAttribute('role', 'radiogroup');
+      list.setAttribute('aria-label', title);
+      for (const [value, label] of items) {
+        const row = document.createElement('label');
+        row.className = 'df-radio';
+        row.innerHTML = '<input type="radio"><span class="df-radio__box"></span><span class="df-radio__text"></span>';
+        row.lastElementChild.textContent = label;
+        const input = row.firstElementChild;
+        input.name = 'widget-' + name;
+        input.value = value;
+        input.checked = state[name] === value;
+        row.classList.toggle('is-on', input.checked);
+        input.onchange = () => {
+          list.querySelector('.is-on').classList.remove('is-on');
+          row.classList.add('is-on');
+          state[name] = value;
+          render();
+        };
+        list.append(row);
+      }
+      options.append(heading, list);
+    }
+    if (isSearch) {
+      state.mode = host.searchPreview.mode;
+      group('Заполненность', 'fill', [['typical', 'Типовое']]);
+      group('Режим ввода', 'mode', [['static', 'Статика'], ['typing', 'Ввод'], ['submitted', 'Запуск поиска']]);
+      return;
+    }
+    group('Заполненность', 'fill', [['empty', 'Пустое'], ['typical', 'Типовое']]);
+    group('Режим раскладки', 'layout', Object.keys(messages).map(key => [key, layouts[key]]));
+    render();
+  }
 })();

@@ -1,0 +1,8 @@
+.demo-version-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: auto 12px 12px;
+  cursor: pointer;
+}
+.demo-version-switch input { accent-color: #e65d25; }
