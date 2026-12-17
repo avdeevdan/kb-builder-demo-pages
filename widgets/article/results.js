@@ -35,9 +35,9 @@ const articleResults = [
 // В макете седьмая карточка повторяет вторую.
 const reportResults = [...articleResults, articleResults[1]];
 
-function appendReportText(node, text) {
+function appendResultText(node, text, pattern) {
   let start = 0;
-  for (const match of text.matchAll(/(?<!\p{L})отч(?:[её]т|ит)[а-яё]*/giu)) {
+  for (const match of text.matchAll(pattern)) {
     const mark = document.createElement('mark');
     mark.textContent = match[0];
     node.append(text.slice(start, match.index), mark);
@@ -46,7 +46,7 @@ function appendReportText(node, text) {
   node.append(text.slice(start));
 }
 
-function createArticleResults(items) {
+function createArticleResults(items, pattern = /(?<!\p{L})отч(?:[её]т|ит)[а-яё]*/giu) {
   const list = document.createElement('ol');
   list.className = 'article-results';
   list.ariaLabel = 'Результаты поиска';
@@ -64,15 +64,15 @@ function createArticleResults(items) {
         crumbs.append(arrow);
       }
       const segment = document.createElement('span');
-      appendReportText(segment, name);
+      appendResultText(segment, name, pattern);
       if (book && index) segment.className = 'article-results__book';
       crumbs.append(segment);
     });
     const heading = document.createElement('h3');
-    appendReportText(heading, title);
+    appendResultText(heading, title, pattern);
     const excerpt = document.createElement('div');
     excerpt.className = 'article-results__excerpt';
-    appendReportText(excerpt, text);
+    appendResultText(excerpt, text, pattern);
     row.append(crumbs, heading, excerpt);
     list.append(row);
   }

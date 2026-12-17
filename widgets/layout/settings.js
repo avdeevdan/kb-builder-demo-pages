@@ -7,6 +7,7 @@ function createLayoutSettings(root, widget, initialMode, baseTitle = '') {
   const modeCaption = mode => searchPage && mode === 'Поиск' ? 'Результаты поиска' : mode;
   return createWidgetDemo(root, null, {
     title: 'Раскладка базы знаний',
+    hideAppearance: true,
     object: 'раскладку',
     embedded: {widget},
     defaults: {width: 1200, height: 780, minHeight: 88},

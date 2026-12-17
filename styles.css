@@ -50,8 +50,12 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
   position:absolute;right:-4px;top:0;bottom:var(--o-s);width:8px;
   cursor:col-resize;touch-action:none;user-select:none
 }
+.pages-resizer::after{
+  content:"";position:absolute;inset:8px 3px;border-radius:2px;background:var(--border-info_border-color);
+  opacity:0;transition:opacity .2s ease
+}
 .pages-resizer:is(:hover,:active,:focus-visible)::after{
-  content:"";position:absolute;inset:8px 3px;border-radius:2px;background:var(--border-info_border-color)
+  opacity:.24;transition-delay:250ms
 }
 .lsb--hover .pages-resizer,.lsb--pinned .pages-resizer{display:none}
 
@@ -60,11 +64,11 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .lsb:not(.lsb--hover,.lsb--pinned) + .screens{padding-left:var(--o-2xs)}
 .canvas{position:relative;flex:1;min-width:0;display:flex;justify-content:center}
 .page{width:1400px;min-width:0;height:100%;background:#fff;border-radius:var(--r-s) var(--r-s) 0 0;overflow:hidden;zoom:var(--page-scale,1)}
-.drag{position:relative;flex:none;width:16px;cursor:default;z-index:2}
+.drag{position:relative;flex:none;width:40px;cursor:default;z-index:2}
 .drag__line{position:absolute;top:8px;bottom:8px;width:3px;border-radius:4px;background:var(--border-info_border-color,#7b62f8);opacity:0;transition:opacity .2s ease}
 .drag--l .drag__line{right:0} .drag--r .drag__line{left:0}
 .drag__btn{position:absolute;top:50%;width:8px;height:40px;margin-top:-20px;border-radius:14px}
-.drag--l .drag__btn{left:0} .drag--r .drag__btn{left:8px}
+.drag--l .drag__btn{right:6px} .drag--r .drag__btn{left:6px}
 .drag__btn::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:30px;margin:-15px 0 0 -2px;border-radius:14px;background:var(--background-contrast-pale_active_color,#33333326);transition:width .2s ease,height .2s ease,margin .2s ease,background-color .2s ease,opacity .2s ease}
 .drag:hover .drag__line,.drag.is-drag .drag__line{opacity:.24}
 .drag:hover .drag__btn::after,.drag.is-drag .drag__btn::after{width:8px;height:40px;margin:-20px 0 0 -4px;background:var(--border-info_border-color,#7b62f8);opacity:.5}
@@ -87,9 +91,9 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 }
 .env-side__i{display:flex;padding:var(--o-m);border-radius:var(--r-s);color:var(--icon);cursor:pointer}
 .env-side__i:hover{background:var(--navigation-hover_background-color,#f9f9f9)}
-.env-side__i--more{width:32px;height:32px;padding:0;margin:calc(var(--offset-offset_st,10px) - 2px) 0 0;align-items:center;justify-content:center}
+.env-side__nav > .env-side__i--more{width:32px;height:32px;flex:none;border-radius:50%;padding:0;margin:calc(var(--offset-offset_st,10px) - 2px) 0 0;align-items:center;justify-content:center}
 .env-side__i--more{color:var(--icon-secondary_icon-color,#656c87)}
-.env-side__i--more:hover{background:var(--background-contrast-pale_color,#3333330d);color:var(--icon-secondary_hover_icon-color,#1e5391);border-radius:var(--r-btn)}
+.env-side__i--more:hover{background:var(--background-contrast-pale_color,#3333330d);color:var(--icon-secondary_hover_icon-color,#1e5391);border-radius:50%}
 /* кнопка «Сворачивание» (макет 390:8113): появляется под кнопкой «три точки» при наведении на правый тулбар; по клику ничего не делает */
 .env-side__fold{display:flex;align-items:center;justify-content:center;width:32px;height:32px;margin-top:calc(var(--offset-offset_m,12px) - 2px);border:1px solid transparent;border-radius:var(--r-btn);background:var(--background-contrast-pale_color,#3333330d);color:var(--icon);opacity:0;pointer-events:none;transition:opacity .15s}
 .env-side:hover .env-side__fold{opacity:1;pointer-events:auto;cursor:default}

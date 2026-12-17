@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 32px;
   width: 100%;
-  padding-inline: 24px 56px;
+  padding: 24px 56px 0 24px;
   box-sizing: border-box;
   color: var(--text-text-color);
   font: 400 16px/22px Inter, sans-serif;
@@ -184,7 +184,7 @@
   contain-intrinsic-inline-size: 723px;
 }
 @container (max-width: 640px) {
-  .accounting-article { gap: 24px; padding-inline: 16px 52px; }
+  .accounting-article { gap: 24px; padding: 16px 52px 0 16px; }
   .accounting-features, .accounting-help { grid-template-columns: 1fr; }
   .accounting-help section { min-height: 0; }
 }

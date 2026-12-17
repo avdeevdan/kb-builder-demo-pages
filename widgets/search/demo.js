@@ -12,14 +12,18 @@ function createSearchScreen(root, back, embedded) {
   return createWidgetDemo(root, back, {
     embedded,
     title: 'Поиск',
+    hideAppearance: true,
     object: 'поиск',
     defaults: searchDefaults,
+    selectPage(id) {
+      if (embedded) embedded.search.resultsPage = id;
+    },
     styles: '<link rel="stylesheet" href="vendor/ui-kit/components/input/input.css"><link rel="stylesheet" href="widgets/search/search.css">',
     actionTitle: 'Очистить запрос',
     sample: '<div class="kb-search" role="search" inert></div>',
     properties: `
       <span class="pe__label">Страница результатов</span>
-      <button type="button" class="choice" id="destination" data-page="3"></button>
+      <button type="button" class="choice" id="destination" data-page="${embedded?.search.resultsPage ?? 3}"></button>
       <label class="input input--size-m">
         <span class="input__label">Подсказка</span>
         <span class="input__body"><span class="input__field">

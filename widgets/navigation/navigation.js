@@ -108,6 +108,11 @@ function renderSearchNavigation(nav, fromBase) {
     ['Все о компаниях', 1],
     ['Торги и закупки', 4]
   ];
+  nav.querySelector(':scope > .search-tree')?.remove();
+  nav.prepend(createSearchTree(sections, fromBase ? 8 : 24, fromBase));
+}
+
+function createSearchTree(sections, totalCount, fromBase = false) {
   const tree = document.createElement('div');
   tree.className = fromBase ? 'search-tree' : 'search-tree search-tree--catalog';
   function row(title, count, folder = false, tag = 'div') {
@@ -123,7 +128,7 @@ function renderSearchNavigation(nav, fromBase) {
     entry.append(label, total);
     return entry;
   }
-  const all = row('Все результаты', fromBase ? 8 : 24);
+  const all = row('Все результаты', totalCount);
   all.setAttribute('aria-current', 'true');
   tree.append(all);
   let list = tree;
@@ -136,6 +141,5 @@ function renderSearchNavigation(nav, fromBase) {
     tree.append(report, list);
   }
   for (const [title, count, folder = true] of sections) list.append(row(title, count, folder));
-  nav.querySelector('.search-tree')?.remove();
-  nav.prepend(tree);
+  return tree;
 }

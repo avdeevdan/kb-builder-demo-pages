@@ -12,6 +12,7 @@ function createNavigationScreen(root, back, embedded) {
   return createWidgetDemo(root, back, {
     embedded,
     title: 'Навигация',
+    hideAppearance: true,
     object: 'навигацию',
     defaults: {...navigationDefaults, minHeight: 88},
     actionTitle: 'Свернуть все разделы',

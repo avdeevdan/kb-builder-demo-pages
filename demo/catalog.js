@@ -18,22 +18,37 @@ const accountingBase = {
 
 (() => {
   const canvas = document.getElementById('page');
+  const header = canvas.querySelector('.demo-header-section');
+  const topInset = parseFloat(getComputedStyle(header).marginTop);
+  canvas.addEventListener('scroll', () => {
+    header.classList.toggle('is-pinned', canvas.scrollTop > topInset);
+  }, {passive: true});
+  new ResizeObserver(() => {
+    canvas.style.setProperty('--site-header-height', header.offsetHeight + 'px');
+  }).observe(header);
   let activeSection = canvas.querySelector('.kb-section');
   const template = activeSection.cloneNode(true);
   const pages = new Map();
+  function routeSearch(origin, destination) {
+    const target = sitePages.find(item => item.id === destination);
+    if (target.layoutMode === 'Поиск') canvas.dataset.searchOrigin = origin;
+    if (Number(canvas.dataset.page) !== destination) {
+      canvas.dispatchEvent(new CustomEvent('open-site-page', {detail: destination}));
+    }
+    pages.get(destination).showResults(origin);
+    canvas.scrollTop = 0;
+  }
   function showPage(page) {
+    pages.get(Number(canvas.dataset.page))?.clearInline();
     const homeNav = activeSection.querySelector('.kb-home .kb-navigation');
-    if (homeNav?.offsetHeight) {
+    if (homeNav?.offsetHeight && !canvas.closest('.is-read')) {
       canvas.style.setProperty('--home-nav-height', homeNav.offsetHeight + 'px');
     }
-    let section = pages.get(page.id);
-    if (!section) {
-      section = template.cloneNode(true);
-      pages.set(page.id, section);
-      activeSection.replaceWith(section);
-      mountCatalog(section.querySelector('.kb'), page);
-    } else {
-      activeSection.replaceWith(section);
+    const section = pages.get(page.id)?.section || template.cloneNode(true);
+    activeSection.replaceWith(section);
+    if (!pages.has(page.id)) {
+      const catalog = mountCatalog(section.querySelector('.kb'), page, routeSearch);
+      pages.set(page.id, {section, ...catalog});
     }
     activeSection = section;
     canvas.scrollTop = 0;
@@ -49,7 +64,84 @@ const accountingBase = {
   showPage(sitePages.find(page => page.home));
 })();
 
-function mountCatalog(root, page) {
+function addBaseExample(nav, articleHost) {
+  const tree = document.createElement('div');
+  tree.className = 'kb-example kb-guide-tree';
+  mountNavigation(tree, {
+    bases: [], groups: [], currentKey: 'nav-0',
+    navigationRows: [
+      {title: 'База знаний с Главной'},
+      ...['С чего начать', 'Настройка', 'Основные возможности', 'Вопросы и ответы', 'Полезные материалы']
+        .map(title => ({title, folder:true}))
+    ]
+  });
+  nav.append(tree);
+  articleHost.insertAdjacentHTML('beforeend', `
+    <article class="kb-example kb-guide">
+      <h1>Как здесь появятся статьи</h1>
+      <p>Когда вы выберете базу знаний на Главной, слева появятся её разделы, а справа откроется статья. Для каждой базы можно использовать эту же страницу.</p>
+      <div class="kb-guide-steps">
+        <section><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 22L24 4l21 18 M9 18v24h30V18 M19 42V27h10v15"/></svg>Главная</section>
+        <i></i>
+        <section><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 13Q16 6 4 8v29q12-2 20 5 8-7 20-5V8Q32 6 24 13v29 M10 17l8 2 M10 24l8 2 M30 19l8-2 M30 26l8-2"/></svg>Выбранная база</section>
+        <i></i>
+        <section><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 4h19l9 9v30H10z M28 4v11h10 M17 22h14 M17 28h14 M17 34h8"/></svg>Разделы и статьи</section>
+      </div>
+      <h2>Если на Главной несколько баз</h2>
+      <p>Оставьте поле <strong>«База знаний»</strong> пустым в настройках раскладки. Например, при выборе «Бухгалтерии» откроются разделы и статьи по бухгалтерии.</p>
+      <h2>Если нужна одна база</h2>
+      <p>Откройте настройки раскладки и выберите нужную базу в поле <strong>«База знаний»</strong>. Тогда на этой странице всегда будут её разделы и статьи.</p>
+    </article>`);
+}
+
+function addSearchExample(nav, articleHost) {
+  const items = [
+    {
+      section: 'С чего начать',
+      title: 'Как запустить поиск',
+      text: 'Введите в строку поиска несколько слов и нажмите Enter или лупу. Здесь появятся статьи, в заголовке или тексте которых нашлись эти слова.'
+    },
+    {
+      section: 'С чего начать',
+      title: 'Где искать статьи',
+      text: 'Чтобы найти статью во всех базах знаний, запустите поиск с Главной. Если вы уже открыли «Бухгалтерию», сначала увидите статьи из этой базы.'
+    },
+    {
+      section: 'Настройка',
+      title: 'Как ограничить поиск одной базой знаний',
+      text: 'Откройте настройки раскладки на странице «Поиск». В поле «База знаний» выберите нужную базу. В результатах останутся только её статьи.'
+    },
+    {
+      section: 'Основные возможности',
+      title: 'Что означают числа рядом с разделами',
+      text: 'Слева показаны разделы, в которых есть совпадения. Число рядом с названием показывает, сколько статей в разделе подходит под ваш поисковый запрос.'
+    },
+    {
+      section: 'Основные возможности',
+      title: 'Как выбрать статью в результатах поиска',
+      text: 'Над заголовком указан путь к статье, а под ним — фрагмент текста. Слова из поискового запроса выделены жёлтым, чтобы вы могли быстро оценить совпадение.'
+    },
+    {
+      section: 'Вопросы и ответы',
+      title: 'Как вернуться со страницы поиска',
+      text: 'Нажмите крестик рядом с запросом, чтобы вернуться на страницу, с которой вы запустили поиск.'
+    }
+  ];
+  const counts = new Map();
+  for (const {section} of items) counts.set(section, (counts.get(section) || 0) + 1);
+  const tree = document.createElement('div');
+  tree.className = 'kb-example';
+  tree.append(createSearchTree(counts, items.length));
+  nav.append(tree);
+  const results = document.createElement('div');
+  results.className = 'kb-example';
+  results.append(createArticleResults(items.map(({section, title, text}) => ({
+    path: ['База знаний с Главной', section], title, text
+  })), /(?<!\p{L})поиск[а-яё]*/giu));
+  articleHost.append(results);
+}
+
+function mountCatalog(root, page, routeSearch) {
   const base = page.base || page.previewBase;
   const catalog = base === 'bu' ? accountingBase : base === 'report' ? reportCatalog : knowledgeCatalog;
   if (base) root.dataset.base = base;
@@ -69,18 +161,46 @@ function mountCatalog(root, page) {
   const openPage = id => root.dispatchEvent(new CustomEvent('open-site-page', {detail:id, bubbles:true}));
   const demoQuery = 'Отчетность';
   const search = mountSearch(searchHost, undefined, submitSearch);
+  search.resultsPage = page.layoutMode === 'База знаний' ? page.id : 3;
   const input = searchHost.querySelector('input');
-  if (isResults) {
+  let inlineOrigin;
+  if (!page.home) {
     searchHost.parentElement.classList.add('search-preview');
     searchHost.searchPreview = mountSearchPreview(searchHost);
     searchHost.querySelector('.search-clear').addEventListener('click', () => {
       const canvas = root.closest('#page');
-      openPage(Number(canvas.dataset.searchOrigin) || 1);
+      const origin = inlineOrigin ?? (Number(canvas.dataset.searchOrigin) || 1);
+      clearInline();
+      if (origin !== page.id) openPage(origin);
+      canvas.scrollTop = 0;
     });
   }
-  function showQuery(field) {
-    field.querySelector('input').value = demoQuery;
+  function showQuery(field, query = demoQuery) {
+    field.querySelector('input').value = query;
     field.searchPreview.submit();
+  }
+  function clearInline() {
+    if (inlineOrigin == null) return;
+    inlineOrigin = undefined;
+    root.classList.remove('inline-results');
+    nav.querySelector(':scope > .search-tree')?.remove();
+    articleHost.querySelector(':scope > .article-results')?.remove();
+    searchHost.searchPreview.setMode('static');
+  }
+  function showResults(origin) {
+    if (page.home) {
+      search.clear();
+      return;
+    }
+    if (!isResults) {
+      inlineOrigin = origin;
+      root.classList.add('inline-results');
+      renderSearchNavigation(nav, origin === page.id);
+      if (!articleHost.querySelector(':scope > .article-results')) {
+        articleHost.append(createArticleResults(reportResults));
+      }
+    }
+    showQuery(searchHost);
   }
   let clicked = false;
   input.addEventListener('blur', () => { clicked = false; });
@@ -92,13 +212,9 @@ function mountCatalog(root, page) {
     if (!root.closest('.is-read')) return;
     input.blur();
     const canvas = document.getElementById('page');
-    if (!isResults) {
-      canvas.dataset.searchOrigin = page.id;
-      search.clear();
-      openPage(3);
-    }
-    showQuery(canvas.querySelector('.kb-search'));
-    canvas.scrollTop = 0;
+    const origin = inlineOrigin ?? (Number(canvas.dataset.searchOrigin) || (isResults ? 1 : page.id));
+    if (search.resultsPage !== page.id) search.clear();
+    routeSearch(origin, search.resultsPage);
   }
   if (isResults) article.filter(demoQuery);
   let promoStack;
@@ -164,7 +280,10 @@ function mountCatalog(root, page) {
       {widget, content, ...options});
     editors.push({widget, content, host, editor});
   }
+  if (isResults) addSearchExample(nav, articleHost);
+  else if (page.previewBase && !page.base) addBaseExample(nav, articleHost);
   attachEditor(nav, createNavigationScreen, {
+    paddingTop: Math.round((searchDefaults.height - 31) / 2),
     setWidth: width => root.style.setProperty('--navigation-width',
       width === 'max-content' ? navigationDefaults.width + 'px' : width)
   });
@@ -175,12 +294,20 @@ function mountCatalog(root, page) {
     if (!root.isConnected || stage.classList.contains('is-read') || event.target.closest('.kb-editor, .layout-editor')) return;
     select(event.target.closest('.kb-child, .kb'));
   });
+  function syncSearchField() {
+    if (!isResults) return;
+    if (stage.classList.contains('is-read')) showQuery(searchHost);
+    else if (root.dataset.example === 'demo') showQuery(searchHost, 'Пример работы поиска');
+    else searchHost.searchPreview.setMode('static');
+  }
+  root.addEventListener('editor-example', event => {
+    root.dataset.example = event.detail;
+    syncSearchField();
+  });
   function syncMode() {
     const read = stage.classList.contains('is-read');
-    if (isResults) {
-      if (read) showQuery(searchHost);
-      else searchHost.searchPreview.setMode('static');
-    }
+    if (!read) clearInline();
+    syncSearchField();
     if (isResults || (page.previewBase && !page.base)) {
       const mode = isResults ? 'results' : 'base';
       setWidgetEmpty(nav, read ? '' : emptyMessages.navigation[mode]);
@@ -194,4 +321,5 @@ function mountCatalog(root, page) {
   }
   new MutationObserver(syncMode).observe(stage, {attributes:true, attributeFilter:['class']});
   syncMode();
+  return {showResults, clearInline};
 }

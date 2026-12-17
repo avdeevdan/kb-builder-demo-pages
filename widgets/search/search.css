@@ -32,7 +32,8 @@
 .kb-search input::placeholder { color: var(--components-input-placeholder-color_inputtext); opacity: 1; }
 .kb-search input:focus-visible { outline: none; }
 .examples .kb.search-preview { width: 480px; margin-top: 24px; }
-.sample .kb-search label { height: 100%; min-height: 46px; padding: 0; }
+.kb-search-slot .search-submit { left: 9px; }
+:is(.sample, .kb-search-slot) .kb-search label { height: 100%; min-height: 46px; padding: 0; }
 .sample .kb-search input { height: 100%; min-height: 46px; }
 .sample .kb-search label i { left: var(--offset-offset_xl); }
 .properties .input {

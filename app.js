@@ -153,6 +153,29 @@ function setWidgetEmpty(target, message) {
   options.hidden = true;
   options.addEventListener('click', event => event.stopPropagation());
   document.querySelector('[data-scenario="navigation"]').closest('.df-card').append(options);
+  const exampleOptions = new Map();
+  for (const page of sitePages) {
+    const search = page.layoutMode === 'Поиск';
+    if (!search && !(page.previewBase && !page.base)) continue;
+    const name = search ? 'search' : 'base';
+    const state = {[name]: 'empty'};
+    const group = document.createElement('div');
+    group.className = 'widget-options';
+    group.addEventListener('click', event => event.stopPropagation());
+    options.after(group);
+    exampleOptions.set(String(page.id), group);
+    addGroup(group, state, () => {
+      $('page').querySelector('.kb').dispatchEvent(new CustomEvent('editor-example', {detail: state[name]}));
+    }, page.name, name, [['empty', 'Пустая заглушка'], ['demo', 'Демо-данные']]);
+  }
+  function updateExampleOptions() {
+    const editing = !$('app').hidden && !$('stage').classList.contains('is-read');
+    for (const [id, group] of exampleOptions) group.hidden = !editing || $('page').dataset.page !== id;
+  }
+  const exampleObserver = new MutationObserver(updateExampleOptions);
+  exampleObserver.observe($('page'), {attributes:true, attributeFilter:['data-page']});
+  exampleObserver.observe($('stage'), {attributes:true, attributeFilter:['class']});
+  updateExampleOptions();
 
   widgetScreen.addEventListener('search-mode', event => {
     const state = states.get('search');
@@ -170,6 +193,7 @@ function setWidgetEmpty(target, message) {
     results: 'Результаты поиска',
   };
   function showWidgetOptions(scenario) {
+    updateExampleOptions();
     options.hidden = !widgetTitles[scenario];
     if (options.hidden) return;
     const messages = emptyMessages[scenario];
@@ -191,7 +215,18 @@ function setWidgetEmpty(target, message) {
     }
 
     options.replaceChildren();
-    function group(title, name, items) {
+    const group = (...args) => addGroup(options, state, render, ...args);
+    if (isSearch) {
+      state.mode = host.searchPreview.mode;
+      group('Заполненность', 'fill', [['typical', 'Типовое']]);
+      group('Режим ввода', 'mode', [['static', 'Статика'], ['typing', 'Ввод'], ['submitted', 'Запуск поиска']]);
+      return;
+    }
+    group('Заполненность', 'fill', [['empty', 'Пустое'], ['typical', 'Типовое']]);
+    group('Режим раскладки', 'layout', Object.keys(messages).map(key => [key, layouts[key]]));
+    render();
+  }
+  function addGroup(options, state, render, title, name, items) {
       const heading = document.createElement('div');
       heading.className = 'df-group';
       heading.textContent = title;
@@ -218,15 +253,5 @@ function setWidgetEmpty(target, message) {
         list.append(row);
       }
       options.append(heading, list);
-    }
-    if (isSearch) {
-      state.mode = host.searchPreview.mode;
-      group('Заполненность', 'fill', [['typical', 'Типовое']]);
-      group('Режим ввода', 'mode', [['static', 'Статика'], ['typing', 'Ввод'], ['submitted', 'Запуск поиска']]);
-      return;
-    }
-    group('Заполненность', 'fill', [['empty', 'Пустое'], ['typical', 'Типовое']]);
-    group('Режим раскладки', 'layout', Object.keys(messages).map(key => [key, layouts[key]]));
-    render();
   }
 })();

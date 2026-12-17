@@ -93,7 +93,7 @@ ${config.styles || ""}
             <button type="button" class="social-size__space-toggle" data-spacing="margin" aria-expanded="false" aria-controls="socialMarginSides" aria-label="Внешние отступы по сторонам">&#xEBCE;</button>
           </div>
         </div>
-        <div class="pe__chips">
+        <div class="pe__chips" ${config.hideAppearance ? 'hidden' : ''}>
           ${['Фон','Тень','Границы','Скругления'].map(name => '<button type="button" disabled class="chips chips--optional">'+name+'</button>').join('')}
         </div>
       </div>
@@ -141,8 +141,16 @@ ${config.styles || ""}
   const widget = embedded?.widget || $('.sample .kb');
   const destination = $('#destination');
   if (destination) {
-    destination.textContent = sitePages.find(page => page.id === Number(destination.dataset.page)).name;
-    choice(destination, sitePages.map(page => page.name));
+    const initialPage = Number(destination.dataset.page);
+    destination.textContent = sitePages.find(page => page.id === initialPage).name;
+    choice(destination, sitePages.map(page => page.name), config.selectPage && ((_, index) => {
+      destination.dataset.page = sitePages[index].id;
+      config.selectPage(sitePages[index].id);
+    }));
+    form.addEventListener('reset', () => {
+      destination.dataset.page = initialPage;
+      config.selectPage?.(initialPage);
+    });
   }
   const instance = config.mount($, choice, embedded);
   const content = instance.content;
@@ -162,15 +170,15 @@ ${config.styles || ""}
     close.ariaLabel = 'Закрыть';
     close.innerHTML = '&#xe66c;';
     close.onclick = () => menu.hidePopover();
-    for (const value of values) {
+    for (const [index, value] of values.entries()) {
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'option';
       item.textContent = value;
-      if (trigger === destination) item.setAttribute('aria-disabled', 'true');
+      if (trigger === destination && !onSelect) item.setAttribute('aria-disabled', 'true');
       else item.onclick = () => {
         caption.textContent = value;
-        onSelect?.(value);
+        onSelect?.(value, index);
         menu.hidePopover();
       };
       menu.append(item);
@@ -192,6 +200,16 @@ ${config.styles || ""}
     form.querySelectorAll(':popover-open').forEach(menu => menu.hidePopover());
   });
   const spacing = [...form.querySelectorAll('[data-spacing]')];
+  function restorePadding() {
+    if (!embedded?.paddingTop) return;
+    fields.paddingTop.defaultValue = embedded.paddingTop;
+    const toggle = $('[data-spacing="padding"]');
+    const sides = toggle.previousElementSibling;
+    sides.hidden = false;
+    sides.previousElementSibling.hidden = true;
+    toggle.ariaExpanded = 'true';
+  }
+  restorePadding();
   for (const button of spacing) {
     button.onclick = () => {
       const sides = button.previousElementSibling;
@@ -371,6 +389,7 @@ ${config.styles || ""}
   form.oninput = update;
   form.onsubmit = event => event.preventDefault();
   form.onreset = () => queueMicrotask(() => {
+    restorePadding();
     modes.width = initialWidth;
     modes.height = initialHeight;
     if (canResize) widget.style.removeProperty('left');

@@ -6,9 +6,9 @@
 .nav-code { color:var(--text-label_text-color,#8991a9); }
 .kb-expand::after { box-sizing:border-box; width:8px; height:8px; border-color:#8991a9; }
 .is-read .kb nav button { cursor:pointer; }
-.is-read .entry:hover, :is(.is-read, .kb[data-base]) .entry[aria-current] { background:#ebf4ff; }
-:is(.is-read, .kb[data-base]) .entry[aria-current] { font-weight:600; }
-:is(.is-read, .kb[data-base]) .entry[aria-current]::before { content:''; position:absolute; left:0; top:7px; height:17px; width:3px; border-radius:3px; background:#cc3d00; }
+.is-read .entry:hover, :is(.is-read, .kb-home, .kb[data-base], .search-tree) .entry[aria-current] { background:#ebf4ff; }
+:is(.is-read, .kb-home, .kb[data-base], .search-tree) .entry[aria-current] { font-weight:600; }
+:is(.is-read, .kb-home, .kb[data-base], .search-tree) .entry[aria-current]::before { content:''; position:absolute; left:0; top:7px; height:17px; width:3px; border-radius:3px; background:#cc3d00; }
 .kb nav { min-width:0; color:black; }
 .kb-columns nav { align-self:start; max-height:100%; overflow:auto; }
 .search-tree .entry {
@@ -19,7 +19,6 @@
   gap:8px;
 }
 .search-tree__label { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.search-tree--catalog .search-tree__label { font-weight:400; }
 .search-tree .nav-code { font-weight:400; }
 .search-tree .kb-expand { position:absolute; left:12px; width:24px; }
 .search-tree details { margin-top:20px; padding-top:12px; border-top:1px solid #ebedf0; }
