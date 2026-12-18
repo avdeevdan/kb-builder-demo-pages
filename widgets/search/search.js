@@ -1,4 +1,5 @@
 const searchDefaults = Object.freeze({
+  minWidth: 140,
   placeholder: 'Поиск по базе знаний',
   width: 460,
   height: 46,

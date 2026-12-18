@@ -31,10 +31,14 @@ function createSearchScreen(root, back, embedded) {
         </span></span>
       </label>`,
     examples: `
-      <h2>Поиск по каталогу</h2>
-      <div class="kb search-preview">
-        <div class="kb-search" role="search"></div>
-      </div>`,
+      <section class="navigation-sizes">
+        <h2>Высота — 46 px</h2>
+        <h3>Минимальная ширина от 140px до бесконечности</h3>
+        ${['140px','100%'].map(width => `
+          <div class="kb search-preview" style="--example-width:${width}">
+            <div class="kb-search" role="search" aria-label="Поиск шириной ${width}"></div>
+          </div>`).join('')}
+      </section>`,
     mount: mountSearchDemo
   });
 }
@@ -51,17 +55,28 @@ function mountSearchDemo($, choice, embedded) {
   }
   const content = $('.sample .kb-search');
   const sample = mountSearch(content);
-  const field = $('.examples .kb-search');
-  const preview = mountSearch(field, undefined, () => panel.searchPreview.submit());
-  const panel = field.getRootNode().host;
-  panel.searchPreview = mountSearchPreview(field);
+  const panel = content.getRootNode().host;
+  const fields = [...content.getRootNode().querySelectorAll('.examples .kb-search')];
+  let active;
+  const previews = fields.map(field => {
+    let controller;
+    const search = mountSearch(field, undefined, () => controller.submit());
+    controller = mountSearchPreview(field);
+    field.addEventListener('search-mode', () => { active = controller; });
+    return {search, controller};
+  });
+  active = previews[0].controller;
+  panel.searchPreview = {
+    get mode() { return active.mode; },
+    setMode(mode) { for (const {controller} of previews) controller.setMode(mode); }
+  };
   return {
     content,
     action: () => panel.searchPreview.setMode('static'),
     update() {
       const options = {placeholder: hint.value || searchDefaults.placeholder};
       sample.configure(options);
-      preview.configure(options);
+      for (const {search} of previews) search.configure(options);
     }
   };
 }

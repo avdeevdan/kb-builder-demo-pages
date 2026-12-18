@@ -7,13 +7,48 @@
 .settings { display:grid; justify-items:center; align-items:start; }
 .stage .settings { padding-top:80px; }
 .stage .examples { grid-column:1/-1; padding-bottom:40px; }
-.examples h2 { font:400 32px Inter; }
+.examples h2 { font:600 32px Inter; }
+.examples h2 strong { font-weight:inherit; }
 .examples p { margin:36px 0 30px; color:#8991a9; display:flex; align-items:center; gap:12px; font-size:17px; }
 .examples p::after { content:''; flex:1; height:1px; background:#eaeaea; }
-.examples .kb { width:220px; }
 nav { overflow:auto; min-height:88px; scrollbar-width:none; }
-.examples nav { overflow:visible; }
-.pin .kb-row:has([aria-current]) { position:sticky; top:0; z-index:1; background:white; }
+.sample .navigation-sample,
+.stage .kb .navigation-sample[data-empty] { min-height:62px; }
+.navigation-sizes + .navigation-sizes { margin-top:48px; }
+.navigation-sizes h3 {
+  margin:24px 0 12px;
+  color:var(--text-label_text-color,#8991a9);
+  font-size:17px;
+  font-weight:400;
+}
+.examples .navigation-size-example {
+  width:var(--example-width);
+  margin-bottom:12px;
+}
+.stage .kb.navigation-size-example nav { min-height:62px; height:var(--example-height); }
+:is(.navigation-size-example, .article-size-example)::before,
+:is(.navigation-size-example, .article-size-example)::after {
+  position:absolute;
+  inset-inline:0;
+  height:8px;
+  z-index:2;
+  pointer-events:none;
+}
+:is(.navigation-size-example, .article-size-example).has-content-above::before {
+  content:'';
+  top:0;
+  background:linear-gradient(to bottom, var(--color-shadow-color_b), transparent);
+}
+:is(.navigation-size-example, .article-size-example).has-content-below::after {
+  content:'';
+  bottom:0;
+  background:linear-gradient(to top, var(--color-shadow-color_b), transparent);
+}
+.sample .navigation-base-preview { max-height:490px; }
+.pin > .kb-row:has([aria-current]),
+.pin > .kb-row:has([aria-current]) > div:not(.entry):not([hidden]),
+.pin > .search-tree { display:contents; }
+.pin .entry[aria-current] { position:sticky; top:0; z-index:1; }
 .sample nav button { pointer-events:none; }
 .pe { width:400px; }
 .pe .pe__head { padding-left:16px; }

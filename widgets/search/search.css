@@ -8,6 +8,9 @@
 }
 .kb-search input {
   width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
   height: 46px;
   border: none;
   background: var(--background-unaccented_background-color);
@@ -31,7 +34,9 @@
 }
 .kb-search input::placeholder { color: var(--components-input-placeholder-color_inputtext); opacity: 1; }
 .kb-search input:focus-visible { outline: none; }
-.examples .kb.search-preview { width: 480px; margin-top: 24px; }
+.examples .kb.search-preview { width: var(--example-width); margin: 0 0 12px; }
+.examples .search-preview .kb-search label { min-height:46px; height:46px; padding:0; }
+.examples .search-preview .search-submit { left:9px; }
 .kb-search-slot .search-submit { left: 9px; }
 :is(.sample, .kb-search-slot) .kb-search label { height: 100%; min-height: 46px; padding: 0; }
 .sample .kb-search input { height: 100%; min-height: 46px; }
@@ -57,3 +62,5 @@
 .kb-search .search-submit { left: 17px; display: grid; place-items: center; }
 .search-preview .kb-search .search-clear { width: 24px; right: auto; color: var(--text-label_text-color); }
 .search-preview .kb-search button:hover { color: var(--text-link_text-color); }
+
+.sample .kb:has(.kb-search) { min-width:140px; }

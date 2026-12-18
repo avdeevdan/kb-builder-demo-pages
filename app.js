@@ -7,12 +7,12 @@ const sitePages = [
 const emptyMessages = {
     navigation: {
       catalog: 'Укажите раздел, чтобы отобразить список баз знаний.',
-      base: 'Разделы базы знаний, выбранной на Главной, определятся автоматически.\nВыберите нужную вам базу знаний в настройках Раскладки.',
-      results: 'Отобразятся только те разделы, статьи которых найдены при поиске.\nЧтобы ограничить поиск, выберите нужную базу знаний в настройках Раскладки.',
+      base: 'Здесь появятся разделы базы знаний, которую посетитель выберет на Главной.',
+      results: 'Отобразятся только те разделы, в которых найдены статьи.',
     },
     articles: {
-      base: 'Статьи автоматически определятся из базы знаний, выбранной на Главной.\nДля отображения нужных вам статей укажите базу знаний в настройках Раскладки.',
-      results: 'Автоматически отобразятся найденные статьи. Выберите базу знаний в Раскладке, если хотите ограничить поиск.',
+      base: 'Здесь откроется статья из базы знаний, которую посетитель выберет на Главной.',
+      results: 'Здесь появятся статьи, подходящие под поисковый запрос.',
     },
   };
 
@@ -42,7 +42,10 @@ function setWidgetEmpty(target, message) {
   const header = BuilderHeader.mount($('header'), {
     title: 'С чистого листа',
     mode: 'edit',
-    onMode: mode => $('stage').classList.toggle('is-read', mode === 'read'),
+    onMode: mode => {
+      $('stage').classList.toggle('is-read', mode === 'read');
+      if (frame.value.scenario !== mode) frame.select(mode);
+    },
     history: { undo: true, redo: false, reset: true, layout: true, preview: true },
     revision: { date: '29 сен', editing: true, image: 'assets/avatar.png' },
     onClose: () => {
@@ -124,28 +127,29 @@ function setWidgetEmpty(target, message) {
         'translate(' + Math.round(a * dpr()) / dpr() + 'px, ' + Math.round(b * dpr()) / dpr() + 'px)');
     },
     scenarios: [
-      { id: 'one', title: 'Сценарий 1' },
-      { id: 'two', title: 'Сценарий 2' },
+      { id: 'edit', title: 'Настройка' },
+      { id: 'read', title: 'Просмотр' },
       { group: 'Виджеты', items: Object.entries(widgetTitles).map(([id, title]) => ({
         id, title,
       })) },
     ],
     onChange: ({ scenario }) => {
+      if (scenario === 'edit' || scenario === 'read') header.setMode(scenario);
       const title = widgetTitles[scenario];
       $('app').hidden = Boolean(title);
       widgetScreen.hidden = !title;
       if (scenario === 'articles') {
-        showArticles(widgetScreen, () => frame.select('one'));
+        showArticles(widgetScreen, () => frame.select(header.mode));
       } else if (scenario === 'search') {
-        showSearch(widgetScreen, () => frame.select('one'));
+        showSearch(widgetScreen, () => frame.select(header.mode));
       } else if (scenario === 'navigation') {
-        showNavigation(widgetScreen, () => frame.select('one'));
+        showNavigation(widgetScreen, () => frame.select(header.mode));
       } else {
         widgetScreen.textContent = title || '';
       }
       showWidgetOptions(scenario);
     },
-    value: { scenario: 'one' },
+    value: { scenario: header.mode },
   });
 
   const options = document.createElement('div');
@@ -155,10 +159,8 @@ function setWidgetEmpty(target, message) {
   document.querySelector('[data-scenario="navigation"]').closest('.df-card').append(options);
   const exampleOptions = new Map();
   for (const page of sitePages) {
-    const search = page.layoutMode === 'Поиск';
-    if (!search && !(page.previewBase && !page.base)) continue;
-    const name = search ? 'search' : 'base';
-    const state = {[name]: 'empty'};
+    const name = 'example-' + page.id;
+    const state = {[name]: 'demo'};
     const group = document.createElement('div');
     group.className = 'widget-options';
     group.addEventListener('click', event => event.stopPropagation());
@@ -170,10 +172,17 @@ function setWidgetEmpty(target, message) {
   }
   function updateExampleOptions() {
     const editing = !$('app').hidden && !$('stage').classList.contains('is-read');
-    for (const [id, group] of exampleOptions) group.hidden = !editing || $('page').dataset.page !== id;
+    const mode = $('page').querySelector('.kb')?.dataset.editorMode;
+    for (const [id, group] of exampleOptions) {
+      group.hidden = !editing || $('page').dataset.page !== id || mode === 'catalog';
+      if (group.hidden) continue;
+      const title = mode === 'results' ? 'Поиск' : 'База знаний';
+      group.querySelector('.df-group').textContent = title;
+      group.querySelector('[role=radiogroup]').setAttribute('aria-label', title);
+    }
   }
   const exampleObserver = new MutationObserver(updateExampleOptions);
-  exampleObserver.observe($('page'), {attributes:true, attributeFilter:['data-page']});
+  exampleObserver.observe($('page'), {attributes:true, subtree:true, attributeFilter:['data-page','data-editor-mode']});
   exampleObserver.observe($('stage'), {attributes:true, attributeFilter:['class']});
   updateExampleOptions();
 

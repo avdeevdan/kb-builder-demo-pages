@@ -52,6 +52,8 @@ const accountingBase = {
     }
     activeSection = section;
     canvas.scrollTop = 0;
+    const viewer = section.querySelector('.kb-article');
+    if (viewer) viewer.scrollTop = 0;
     canvas.dataset.page = page.id;
     if (page.layoutMode === 'Поиск') {
       const origin = sitePages.find(item => item.id === Number(canvas.dataset.searchOrigin));
@@ -76,7 +78,7 @@ function addBaseExample(nav, articleHost) {
     ]
   });
   nav.append(tree);
-  articleHost.insertAdjacentHTML('beforeend', `
+  articleHost?.insertAdjacentHTML('beforeend', `
     <article class="kb-example kb-guide">
       <h1>Как здесь появятся статьи</h1>
       <p>Когда вы выберете базу знаний на Главной, слева появятся её разделы, а справа откроется статья. Для каждой базы можно использовать эту же страницу.</p>
@@ -88,9 +90,9 @@ function addBaseExample(nav, articleHost) {
         <section><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 4h19l9 9v30H10z M28 4v11h10 M17 22h14 M17 28h14 M17 34h8"/></svg>Разделы и статьи</section>
       </div>
       <h2>Если на Главной несколько баз</h2>
-      <p>Оставьте поле <strong>«База знаний»</strong> пустым в настройках раскладки. Например, при выборе «Бухгалтерии» откроются разделы и статьи по бухгалтерии.</p>
-      <h2>Если нужна одна база</h2>
-      <p>Откройте настройки раскладки и выберите нужную базу в поле <strong>«База знаний»</strong>. Тогда на этой странице всегда будут её разделы и статьи.</p>
+      <p>Содержимое страницы зависит от выбора посетителя. Например, если на Главной открыть «Бухгалтерию», здесь появятся разделы и статьи по бухгалтерии.</p>
+      <h2>Как вернуться к списку баз</h2>
+      <p>В режиме просмотра нажмите на логотип Saby в шапке. Откроется Главная со списком баз знаний.</p>
     </article>`);
 }
 
@@ -108,8 +110,8 @@ function addSearchExample(nav, articleHost) {
     },
     {
       section: 'Настройка',
-      title: 'Как ограничить поиск одной базой знаний',
-      text: 'Откройте настройки раскладки на странице «Поиск». В поле «База знаний» выберите нужную базу. В результатах останутся только её статьи.'
+      title: 'Где открыть результаты поиска',
+      text: 'В настройках виджета «Поиск» выберите страницу результатов. Чтобы показать найденные статьи на этой же странице, укажите её в списке.'
     },
     {
       section: 'Основные возможности',
@@ -133,11 +135,12 @@ function addSearchExample(nav, articleHost) {
   tree.className = 'kb-example';
   tree.append(createSearchTree(counts, items.length));
   nav.append(tree);
+  if (!articleHost) return;
   const results = document.createElement('div');
   results.className = 'kb-example';
   results.append(createArticleResults(items.map(({section, title, text}) => ({
     path: ['База знаний с Главной', section], title, text
-  })), /(?<!\p{L})поиск[а-яё]*/giu));
+  })), /(?<!\p{L})поиск/giu));
   articleHost.append(results);
 }
 
@@ -147,6 +150,7 @@ function mountCatalog(root, page, routeSearch) {
   if (base) root.dataset.base = base;
   const nav = root.querySelector('nav');
   const isResults = page.layoutMode === 'Поиск';
+  root.dataset.example = 'demo';
   const navigation = isResults ? null : mountNavigation(nav, page.home ? {...catalog, currentKey: 'nav-0'} : catalog);
   if (isResults) configureNavigation(nav);
   if (base === 'bu') {
@@ -158,6 +162,7 @@ function mountCatalog(root, page, routeSearch) {
   const articleHost = root.querySelector('.kb-article');
   const articleCatalog = isResults ? {...catalog, results: reportResults} : catalog;
   const article = page.home ? null : mountArticle(articleHost, articleCatalog);
+  if (!page.home) showWidgetScrollShadows(articleHost);
   const openPage = id => root.dispatchEvent(new CustomEvent('open-site-page', {detail:id, bubbles:true}));
   const demoQuery = 'Отчетность';
   const search = mountSearch(searchHost, undefined, submitSearch);
@@ -182,12 +187,14 @@ function mountCatalog(root, page, routeSearch) {
   function clearInline() {
     if (inlineOrigin == null) return;
     inlineOrigin = undefined;
+    articleHost.scrollTop = 0;
     root.classList.remove('inline-results');
     nav.querySelector(':scope > .search-tree')?.remove();
     articleHost.querySelector(':scope > .article-results')?.remove();
     searchHost.searchPreview.setMode('static');
   }
   function showResults(origin) {
+    articleHost.scrollTop = 0;
     if (page.home) {
       search.clear();
       return;
@@ -216,7 +223,19 @@ function mountCatalog(root, page, routeSearch) {
     if (search.resultsPage !== page.id) search.clear();
     routeSearch(origin, search.resultsPage);
   }
-  if (isResults) article.filter(demoQuery);
+  if (isResults) {
+    article.filter(demoQuery);
+    for (const row of articleHost.querySelectorAll('.article-results > li')) {
+      row.tabIndex = 0;
+      row.setAttribute('role', 'link');
+      row.addEventListener('click', () => {
+        if (root.closest('.is-read')) openPage(Number(root.dataset.articlePage));
+      });
+      row.addEventListener('keydown', event => {
+        if (event.key === 'Enter') row.click();
+      });
+    }
+  }
   let promoStack;
   if (page.home) {
     root.classList.add('kb-home');
@@ -252,8 +271,7 @@ function mountCatalog(root, page, routeSearch) {
   const layoutHost = document.createElement('div');
   layoutHost.className = 'layout-editor';
   root.append(layoutHost);
-  const layout = createLayoutSettings(layoutHost.attachShadow({mode:'open'}), root, page.layoutMode,
-    page.base ? catalog.bases[0].title : '');
+  const layout = createLayoutSettings(layoutHost.attachShadow({mode:'open'}), root, page.layoutMode, syncPreview);
 
   function select(target) {
     layoutHost.hidden = target !== root;
@@ -280,8 +298,6 @@ function mountCatalog(root, page, routeSearch) {
       {widget, content, ...options});
     editors.push({widget, content, host, editor});
   }
-  if (isResults) addSearchExample(nav, articleHost);
-  else if (page.previewBase && !page.base) addBaseExample(nav, articleHost);
   attachEditor(nav, createNavigationScreen, {
     paddingTop: Math.round((searchDefaults.height - 31) / 2),
     setWidth: width => root.style.setProperty('--navigation-width',
@@ -294,25 +310,43 @@ function mountCatalog(root, page, routeSearch) {
     if (!root.isConnected || stage.classList.contains('is-read') || event.target.closest('.kb-editor, .layout-editor')) return;
     select(event.target.closest('.kb-child, .kb'));
   });
-  function syncSearchField() {
-    if (!isResults) return;
-    if (stage.classList.contains('is-read')) showQuery(searchHost);
-    else if (root.dataset.example === 'demo') showQuery(searchHost, 'Пример работы поиска');
-    else searchHost.searchPreview.setMode('static');
+  let example = 'demo';
+  let renderedMode;
+  function syncPreview() {
+    const read = stage.classList.contains('is-read');
+    const mode = root.dataset.editorMode;
+    root.dataset.example = mode === 'catalog' ? 'demo' : example;
+    const exampleArticle = page.home ? null : articleHost;
+    if (!read && renderedMode !== mode) {
+      for (const host of [nav, articleHost]) host.querySelector(':scope > .kb-example')?.remove();
+      if (mode === 'results') addSearchExample(nav, exampleArticle);
+      else if (mode === 'base') addBaseExample(nav, exampleArticle);
+      else if (!page.home) {
+        const tree = document.createElement('div');
+        tree.className = 'kb-example navigation-sample';
+        mountNavigation(tree, {...knowledgeCatalog, currentKey: 'nav-0'});
+        nav.append(tree);
+      }
+      renderedMode = mode;
+    }
+    const preview = !read && !(page.home && mode === 'catalog');
+    setWidgetEmpty(nav, preview ? emptyMessages.navigation[mode] : '');
+    if (page.home) return;
+    setWidgetEmpty(articleHost, preview ? emptyMessages.articles[mode] || ' ' : '');
+    const demoResults = !read && mode === 'results' && root.dataset.example === 'demo';
+    const query = 'Пример работы поиска';
+    if (read && isResults) showQuery(searchHost);
+    else if (demoResults) showQuery(searchHost, query);
+    else if (!read || input.value === query) searchHost.searchPreview.setMode('static');
   }
   root.addEventListener('editor-example', event => {
-    root.dataset.example = event.detail;
-    syncSearchField();
+    example = event.detail;
+    syncPreview();
   });
   function syncMode() {
     const read = stage.classList.contains('is-read');
     if (!read) clearInline();
-    syncSearchField();
-    if (isResults || (page.previewBase && !page.base)) {
-      const mode = isResults ? 'results' : 'base';
-      setWidgetEmpty(nav, read ? '' : emptyMessages.navigation[mode]);
-      setWidgetEmpty(articleHost, read ? '' : emptyMessages.articles[mode]);
-    }
+    syncPreview();
     if (page.home) document.querySelector('.demo-header-logo').disabled = !read;
     const accountingLink = root.querySelector('[data-open-accounting]');
     if (accountingLink) accountingLink.disabled = !read;

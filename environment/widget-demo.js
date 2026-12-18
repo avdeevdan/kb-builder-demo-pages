@@ -1,5 +1,7 @@
 function createWidgetDemo(root, back, config) {
   const {defaults, embedded, maxWidth = 520} = config;
+  const {minWidth = 220, maxHeight = Infinity} = defaults;
+  const widthMax = Number.isFinite(maxWidth) ? maxWidth : '';
   root.innerHTML = `
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="vendor/ui-kit/components/button/button.css">
@@ -45,10 +47,10 @@ ${config.styles || ""}
         </div>
         <div class="pe__card dimensions">
           <label class="pe__label" for="width">Ширина</label>
-          <div class="pe__dim"><input id="width" name="width" class="pe__dim-value" type="number" min="220" max="${maxWidth}" readonly><button type="button" class="pe__dim-unit" data-axis="width"><span class="btn__caption">px</span></button></div>
+          <div class="pe__dim"><input id="width" name="width" class="pe__dim-value" type="number" min="${minWidth}" max="${widthMax}" readonly><button type="button" class="pe__dim-unit" data-axis="width"><span class="btn__caption">px</span></button></div>
           <button type="button" class="pe__arrow" aria-label="Размер виджета"></button>
           <label class="pe__label" for="height">Высота</label>
-          <div class="pe__dim"><input id="height" name="height" class="pe__dim-value" type="number" min="${defaults.minHeight}" readonly><button type="button" class="pe__dim-unit" data-axis="height"><span class="btn__caption">по контенту</span></button></div>
+          <div class="pe__dim"><input id="height" name="height" class="pe__dim-value" type="number" min="${defaults.minHeight}" max="${Number.isFinite(maxHeight) ? maxHeight : ''}" readonly><button type="button" class="pe__dim-unit" data-axis="height"><span class="btn__caption">по контенту</span></button></div>
         </div>
           <svg width="0" height="0" style="position:absolute"><symbol id="i-pad-h" viewBox="0 0 12 12"><g fill="currentColor"><rect x="0" y="1" width="1" height="10" rx=".5"/><rect x="11" y="1" width="1" height="10" rx=".5"/></g><rect x="3.5" y="3.5" width="5" height="5" rx="1.5" fill="none" stroke="currentColor"/></symbol>                        <symbol id="i-pad-v" viewBox="0 0 12 12"><g fill="currentColor"><rect x="1" y="0" width="10" height="1" rx=".5"/><rect x="1" y="11" width="10" height="1" rx=".5"/></g><rect x="3.5" y="3.5" width="5" height="5" rx="1.5" fill="none" stroke="currentColor"/></symbol></svg>
         <div class="pe__card social-size__position" role="group" aria-labelledby="socialSizePositionTitle">
@@ -249,13 +251,12 @@ ${config.styles || ""}
     const {available, width, left} = bounds;
     const right = left + width;
     const limit = Math.min(maxWidth, side === 'left' ? right : available - left);
-    const minWidth = 220;
     const requested = width + (side === 'left' ? -delta : delta);
     const nextWidth = Math.round(Math.max(minWidth, Math.min(limit, requested)));
     widget.style.left = (side === 'left' ? right - nextWidth : left) + 'px';
     modes.width = 'px';
     fields.width.min = minWidth;
-    fields.width.max = maxWidth;
+    fields.width.max = widthMax;
     fields.width.value = nextWidth;
     update();
   }
@@ -263,7 +264,7 @@ ${config.styles || ""}
   function resizeEdge(side, delta, bounds) {
     if (side === 'down') {
       modes.height = 'px';
-      fields.height.value = Math.max(defaults.minHeight, Math.round(bounds.height + delta));
+      fields.height.value = Math.min(maxHeight, Math.max(defaults.minHeight, Math.round(bounds.height + delta)));
       update();
     } else {
       resizeInline(side, delta, bounds);
@@ -376,14 +377,25 @@ ${config.styles || ""}
         const input = fields[axis];
         modes[axis] = mode;
         if (axis === 'width') {
-          input.min = mode === 'percent' ? 1 : 220;
-          input.max = mode === 'percent' ? 100 : maxWidth;
+          input.min = mode === 'percent' ? 1 : minWidth;
+          input.max = mode === 'percent' ? 100 : widthMax;
           input.value = mode === 'percent' ? Math.round(widget.offsetWidth / (widget.parentElement.clientWidth - 80) * 100) : widget.offsetWidth;
         }
         menu.hidePopover();
         update();
       };
       menu.append(option);
+    }
+  }
+  if (defaults.maxHeight) {
+    for (const axis of ['width', 'height']) {
+      const field = fields[axis];
+      field.addEventListener('change', () => {
+        if (modes[axis] !== 'px') return;
+        const upper = field.max ? Number(field.max) : Infinity;
+        field.value = Math.max(Number(field.min), Math.min(upper, Number(field.value)));
+        update();
+      });
     }
   }
   form.oninput = update;
@@ -393,8 +405,8 @@ ${config.styles || ""}
     modes.width = initialWidth;
     modes.height = initialHeight;
     if (canResize) widget.style.removeProperty('left');
-    fields.width.min = 220;
-    fields.width.max = maxWidth;
+    fields.width.min = minWidth;
+    fields.width.max = widthMax;
     update();
   });
   $('.kb-tools [aria-label="Назад"]').onclick = back;
@@ -454,4 +466,22 @@ ${config.styles || ""}
   }).observe(content);
   update();
   return {closeSettings};
+}
+
+function showWidgetScrollShadows(scroller) {
+  const frame = scroller.parentElement;
+  function update() {
+    const scrollable = !scroller.hasAttribute('data-empty');
+    frame.classList.toggle('has-content-above', scrollable && scroller.scrollTop > 1);
+    frame.classList.toggle('has-content-below',
+      scrollable && scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 1);
+  }
+  scroller.addEventListener('scroll', update, {passive: true});
+  const observer = new ResizeObserver(update);
+  observer.observe(scroller);
+  for (const child of scroller.children) observer.observe(child);
+  new MutationObserver(update).observe(scroller, {
+    childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'data-empty']
+  });
+  update();
 }

@@ -23,7 +23,7 @@
 .accounting-lead { display: grid; gap: 16px; }
 .accounting-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 38%;
+  grid-template-columns: minmax(0, 1fr) max(60px, 38%);
   align-items: start;
   gap: 12px;
 }
@@ -102,7 +102,7 @@
 .accounting-article .btn__icon { font-family: "cbuc-icons"; }
 .accounting-schemes {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(30%, 204px);
+  grid-template-columns: minmax(0, 1fr) clamp(60px, 30%, 204px);
   gap: 16px 10px;
   background: #0c94ff;
   color: white;
@@ -136,7 +136,7 @@
 
 .accounting-article .accounting-mobile {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(206px, 40%);
+  grid-template-columns: minmax(0, 1fr) clamp(60px, 40%, 206px);
   align-items: center;
   justify-content: space-between;
   column-gap: 24px;
@@ -185,15 +185,18 @@
 }
 @container (max-width: 640px) {
   .accounting-article { gap: 24px; padding: 16px 52px 0 16px; }
-  .accounting-features, .accounting-help { grid-template-columns: 1fr; }
-  .accounting-help section { min-height: 0; }
-}
-@container (max-width: 520px) {
-  .accounting-intro, .accounting-schemes, .accounting-article .accounting-mobile { grid-template-columns: 1fr; gap: 16px; }
+  .accounting-features, .accounting-help { gap: 8px; }
+  .accounting-features li { gap: 4px; }
+  .accounting-intro, .accounting-article .accounting-mobile { column-gap: 8px; }
   .accounting-intro > div { padding: 0; }
-  .accounting-video, .accounting-qr { width: min(100%, 244px); }
-  .accounting-schemes-photo { width: min(100%, 170px); }
-  .accounting-qr { margin-top: 0; }
-  .accounting-article section,
-  .accounting-article .accounting-mobile { padding: 16px; }
+  .accounting-article section, .accounting-article .accounting-mobile { padding: 10px; }
+  .accounting-help section:last-child h2 { margin-right: 0; }
+  .accounting-help h2 img { position: static; vertical-align: middle; }
+  .accounting-article section h2 { font-size: 18px; line-height: 1.3; }
+  .accounting-article .btn { padding-inline: 6px; gap: 2px; }
+  .accounting-mobile-copy, .accounting-tags { min-width: 0; }
+}
+@container (max-width: 360px) {
+  .accounting-intro { grid-template-columns: minmax(0, 1fr) 60px; }
+  .accounting-article .accounting-mobile { grid-template-columns: minmax(0, 1fr) 60px; }
 }

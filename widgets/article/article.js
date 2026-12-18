@@ -1,4 +1,4 @@
-const articleDefaults = Object.freeze({width: 960, height: 460, minHeight: 48});
+const articleDefaults = Object.freeze({width: 960, height: 460, minWidth: 280, minHeight: 300, maxHeight: 1500});
 
 function mountArticle(root, catalog) {
   if (catalog.article) {

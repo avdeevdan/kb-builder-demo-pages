@@ -1,10 +1,7 @@
-function createLayoutSettings(root, widget, initialMode, baseTitle = '') {
-  const modes = ['Каталог баз знаний', 'База знаний', 'Поиск'];
-  const searchPage = initialMode === 'Поиск';
-  const catalogPage = (initialMode ?? modes[0]) === modes[0];
-  const directoryLabel = catalogPage ? 'Раздел' : 'База знаний';
-  const directoryTitle = catalogPage ? knowledgeCatalog.navigationRows[0].title : baseTitle;
-  const modeCaption = mode => searchPage && mode === 'Поиск' ? 'Результаты поиска' : mode;
+function createLayoutSettings(root, widget, initialMode, onModeChange) {
+  const modes = ['Каталог баз знаний', 'База знаний', 'Результаты поиска'];
+  const initial = initialMode === 'Поиск' ? modes[2] : initialMode ?? modes[0];
+  const directoryTitle = knowledgeCatalog.navigationRows[0].title;
   return createWidgetDemo(root, null, {
     title: 'Раскладка базы знаний',
     hideAppearance: true,
@@ -15,35 +12,51 @@ function createLayoutSettings(root, widget, initialMode, baseTitle = '') {
     maxWidth: 1400,
     styles: '<link rel="stylesheet" href="widgets/layout/settings.css">',
     actionTitle: 'Сбросить настройки',
-    properties: `<label class="pe__label" for="layout-mode">${searchPage ? 'Что показывать <span class="layout-required">*</span>' : 'Отображать'}</label>
-      <button type="button" class="choice" id="layout-mode"><span class="btn__caption">${modeCaption(initialMode ?? modes[0])}</span></button>
-      <span class="pe__label">${directoryLabel}</span>
-      <span class="layout-directory" role="combobox" aria-label="${directoryLabel}" aria-disabled="true" aria-expanded="false">
-        <span class="directory-value">Выберите базу знаний</span>
-        ${directoryTitle ? '<span class="directory-clear" aria-hidden="true">&#xe66c;</span>' : ''}
+    properties: `<label class="pe__label" for="layout-mode">Отображать</label>
+      <button type="button" class="choice" id="layout-mode"><span class="btn__caption">${initial}</span></button>
+      <span class="pe__label" data-mode="catalog">Раздел</span>
+      <span class="layout-directory" data-mode="catalog" role="combobox" aria-label="Раздел" aria-disabled="true" aria-expanded="false">
+        <span class="directory-value"></span>
+        <span class="directory-clear" aria-hidden="true">&#xe66c;</span>
       </span>
-      ${searchPage ? `
-        <label class="pe__label" for="layout-article-page">Открывать статью</label>
-        <button type="button" class="choice" id="layout-article-page"></button>
-        <label class="pe__label" for="layout-return-page">Вернуться из поиска</label>
-        <button type="button" class="choice" id="layout-return-page"></button>
-      ` : ''}`,
+      <label data-mode="results" class="pe__label" for="layout-article-page">Открывать статью на</label>
+      <button data-mode="results" type="button" class="choice" id="layout-article-page"></button>
+      <label data-mode="results" class="pe__label" for="layout-return-page">Возвращать из поиска на</label>
+      <button data-mode="results" type="button" class="choice" id="layout-return-page"></button>`,
     mount($, choice) {
-      if (directoryTitle) {
-        const value = $('.directory-value');
-        value.textContent = directoryTitle;
-        value.title = directoryTitle;
-      }
-      choice($('#layout-mode'), modes.map(modeCaption));
-      if (searchPage) {
-        $('.properties').classList.add('layout-search-properties');
-        const pageNames = sitePages.map(page => page.name);
-        for (const [selector, pageId] of [['#layout-article-page', 3], ['#layout-return-page', 1]]) {
-          const field = $(selector);
-          field.textContent = sitePages.find(page => page.id === pageId).name;
-          choice(field, pageNames);
+      const value = $('.directory-value');
+      value.textContent = value.title = directoryTitle;
+      function display(mode) {
+        widget.dataset.editorMode = mode;
+        const properties = $('.properties');
+        properties.classList.toggle('layout-search-properties', mode === 'results');
+        for (const field of properties.querySelectorAll('[data-mode]')) {
+          field.hidden = field.dataset.mode !== mode;
         }
       }
+      const keys = ['catalog', 'base', 'results'];
+      const defaultMode = keys[modes.indexOf(initial)];
+      display(defaultMode);
+      choice($('#layout-mode'), modes, (_, index) => {
+        display(keys[index]);
+        onModeChange();
+      });
+      const pageNames = sitePages.map(page => page.name);
+      const articlePage = $('#layout-article-page');
+      const defaultPage = sitePages.find(page => page.layoutMode === 'База знаний');
+      articlePage.textContent = defaultPage.name;
+      widget.dataset.articlePage = defaultPage.id;
+      choice(articlePage, pageNames, (_, index) => {
+        widget.dataset.articlePage = sitePages[index].id;
+      });
+      $('form').addEventListener('reset', () => {
+        display(defaultMode);
+        onModeChange();
+        widget.dataset.articlePage = defaultPage.id;
+      });
+      const returnPage = $('#layout-return-page');
+      returnPage.textContent = sitePages.find(page => page.home).name;
+      choice(returnPage, pageNames);
       return {content: widget, update() {}, action: () => $('form').reset()};
     }
   });

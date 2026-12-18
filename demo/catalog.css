@@ -34,6 +34,8 @@
 #page .kb.inline-results .kb-article > :not(.article-results) { display:none; }
 #page .demo-header-logo:disabled { cursor: default; }
 #page .kb nav button:disabled { cursor: default; }
+.is-read #page .article-results > li[role="link"] { cursor:pointer; }
+.is-read #page .article-results > li[role="link"]:hover h3 { color:var(--text-link_text-color); }
 #page .kb { max-width: 100%; }
 #page .kb-section:has(.kb-article[data-empty]) {
   flex: 1;
@@ -158,7 +160,38 @@
   pointer-events: none;
   z-index: 3;
 }
-.kb-article { overflow: auto; }
+.kb-article { overflow: auto; scrollbar-width: none; }
+.is-read #page .kb-article-slot.has-content-above::before,
+.is-read #page .kb-article-slot.has-content-below::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 8px;
+  z-index: 2;
+  pointer-events: none;
+  zoom: 1;
+  background: linear-gradient(to bottom, var(--color-shadow-color_b), transparent);
+}
+.is-read #page .kb-article-slot.has-content-above::before { top: 0; }
+.is-read #page .kb-article-slot.has-content-below::after { bottom: 0; transform: scaleY(-1); }
+.is-read #page .kb-section:has(.kb-article-slot) {
+  flex: 1;
+  min-height: 0;
+}
+.is-read #page .kb:has(.kb-article-slot) > .kb-columns {
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr);
+}
+.is-read #page .kb-article-slot {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.is-read #page .kb-article {
+  flex: 1;
+  min-height: 0;
+}
 .kb-article p[hidden] { display: none; }
 .kb-article-slot, .kb-search-slot { --panel-right: calc(100% + 6px); --panel-left: auto; }
 /* Слева от виджета оставляем зазор в 6 px и место для кнопок внизу формы. */
