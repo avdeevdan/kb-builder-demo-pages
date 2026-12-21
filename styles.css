@@ -8,6 +8,13 @@
 *{box-sizing:border-box;margin:0}
 #app[hidden],.widget-screen[hidden]{display:none}
 .widget-options:not([hidden]) { display:contents; }
+.back-option:not([hidden]) { display:flex; align-items:center; gap:6px; min-height:24px; padding-left:9px; font:14px Inter,sans-serif; letter-spacing:-.0141em; color:#8991a9; cursor:pointer; }
+.back-option:has(:checked) { color:#000; }
+.widget-options .back-option input {
+  appearance:none; position:static; opacity:1; margin:0; width:24px; height:16px; border-radius:16px; cursor:pointer;
+  background:radial-gradient(circle at 8px 8px, white 6px, transparent 6.5px) #ddd;
+}
+.widget-options .back-option input:checked { background:radial-gradient(circle at 16px 8px, white 6px, transparent 6.5px) #ff7033; }
 .widget-options .df-radio { position:relative; cursor:pointer; }
 .widget-options input { position:absolute; opacity:0; width:1px; height:1px; }
 .widget-options .df-radio:has(:focus-visible) { outline:2px solid var(--line,#8066ff); border-radius:4px; }

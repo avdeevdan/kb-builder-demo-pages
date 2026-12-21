@@ -144,6 +144,31 @@ function addSearchExample(nav, articleHost) {
   articleHost.append(results);
 }
 
+function addClickHints(targets) {
+  const hints = targets.map(target => {
+    const hint = document.createElement('span');
+    hint.className = 'click-hint';
+    hint.setAttribute('aria-hidden', 'true');
+    target.append(hint);
+    return hint;
+  });
+  let pointer;
+  function update() {
+    for (const hint of hints) {
+      const rect = hint.getBoundingClientRect();
+      const near = pointer && rect.width && Math.hypot(
+        pointer.clientX - rect.left - rect.width / 2,
+        pointer.clientY - rect.top - rect.height / 2
+      ) <= 20;
+      hint.classList.toggle('is-near', Boolean(near));
+    }
+  }
+  document.addEventListener('pointermove', event => { pointer = event; update(); });
+  document.addEventListener('pointerleave', () => { pointer = null; update(); });
+  document.getElementById('page').addEventListener('scroll', update, {passive: true});
+  new ResizeObserver(update).observe(hints[0]);
+}
+
 function mountCatalog(root, page, routeSearch) {
   const base = page.base || page.previewBase;
   const catalog = base === 'bu' ? accountingBase : base === 'report' ? reportCatalog : knowledgeCatalog;
@@ -164,6 +189,22 @@ function mountCatalog(root, page, routeSearch) {
   const article = page.home ? null : mountArticle(articleHost, articleCatalog);
   if (!page.home) showWidgetScrollShadows(articleHost);
   const openPage = id => root.dispatchEvent(new CustomEvent('open-site-page', {detail:id, bubbles:true}));
+  if (page.layoutMode === 'База знаний') {
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'kb-back btn btn--filled btn--style-default btn--size-xl';
+    back.ariaLabel = 'Назад на Главную';
+    back.innerHTML = '<span class="btn__icon" aria-hidden="true">&#xe9a9;</span>';
+    back.onclick = () => openPage(1);
+    const stack = document.createElement('div');
+    stack.className = 'kb-nav-stack';
+    const row = document.createElement('div');
+    row.className = 'kb-back-row';
+    row.append(back);
+    const navigationSlot = nav.parentElement;
+    navigationSlot.replaceWith(stack);
+    stack.append(row, navigationSlot);
+  }
   const demoQuery = 'Отчетность';
   const search = mountSearch(searchHost, undefined, submitSearch);
   search.resultsPage = page.layoutMode === 'База знаний' ? page.id : 3;
@@ -172,6 +213,7 @@ function mountCatalog(root, page, routeSearch) {
   if (!page.home) {
     searchHost.parentElement.classList.add('search-preview');
     searchHost.searchPreview = mountSearchPreview(searchHost);
+    if (isResults) addClickHints([searchHost.querySelector('.search-clear')]);
     searchHost.querySelector('.search-clear').addEventListener('click', () => {
       const canvas = root.closest('#page');
       const origin = inlineOrigin ?? (Number(canvas.dataset.searchOrigin) || 1);
@@ -247,11 +289,13 @@ function mountCatalog(root, page, routeSearch) {
     mountHomePromo(promoStack.querySelector('.home-promo'), openAccounting);
     const accountingRow = catalog.navigationRows.find(row => row.code === 'bu');
     const link = nav.querySelector('[data-key="item-' + accountingRow.index + '"]');
+    addClickHints([link.closest('.entry'), promoStack.querySelector('[data-open-accounting] .promo-caption')]);
     for (const button of nav.querySelectorAll('button')) button.disabled = button !== link;
     nav.onclick = openEvent => {
       if (link.contains(openEvent.target)) openAccounting();
     };
     const logo = document.querySelector('.demo-header-logo');
+    addClickHints([logo]);
     logo.onclick = () => logo.dispatchEvent(new CustomEvent('open-site-page', {detail:1, bubbles:true}));
   }
 

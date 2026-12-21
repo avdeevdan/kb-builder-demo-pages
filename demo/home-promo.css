@@ -49,7 +49,9 @@
   text-align: left;
 }
 .home-promo button.promo-tile { cursor: pointer; }
-.is-read .kb .home-promo .promo-tile:is(:hover, :focus-visible) { background: #eef7ff; }
+.is-read .kb .home-promo .promo-tile:is(:hover, :focus-visible) .promo-title {
+  color: var(--text-link_hover_text-color);
+}
 .home-promo button.promo-tile:disabled { pointer-events: none; }
 .promo-icon {
   position: relative;
@@ -62,6 +64,7 @@
 .promo-icon img { display: block; }
 .promo-caption { display: grid; gap: 4px; min-width: 0; }
 .promo-title {
+  color: var(--text-text-color);
   font-size: 18px;
   line-height: 24px;
   overflow: hidden;

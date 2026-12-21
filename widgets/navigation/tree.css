@@ -4,7 +4,18 @@
 .kb-row .kb-expand { left:12px; width:24px; }
 .kb-row .nav-folder { top:0; height:31px; display:grid; place-items:center; }
 .nav-code { color:var(--text-label_text-color,#8991a9); }
-.kb-expand::after { box-sizing:border-box; width:8px; height:8px; border-color:#8991a9; }
+.kb-expand::after {
+  content: "\e9c2";
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  color: var(--icon-label_icon-color, #8991a9);
+  font: 16px/16px "cbuc-icons";
+  text-align: center;
+  transform: translateY(-1px);
+}
+.kb-expand[aria-expanded=true]::after { transform: translateY(-1px) rotate(90deg); }
 .is-read .kb nav button { cursor:pointer; }
 .is-read .entry:hover, :is(.is-read, .kb-home, .kb[data-base], .search-tree, .navigation-sample) .entry[aria-current] { background:#ebf4ff; }
 :is(.is-read, .kb-home, .kb[data-base], .search-tree, .navigation-sample) .entry[aria-current] { font-weight:600; }
@@ -23,6 +34,6 @@
 .search-tree .kb-expand { position:absolute; left:12px; width:24px; }
 .search-tree details { margin-top:20px; padding-top:12px; border-top:1px solid #ebedf0; }
 .search-tree summary { cursor:pointer; font-weight:600; }
-.search-tree details[open] summary .kb-expand::after { transform:rotate(135deg); }
+.search-tree details[open] summary .kb-expand::after { transform:translateY(-1px) rotate(90deg); }
 .search-tree details div.entry { padding-left:58px; }
 .search-tree details div.entry .kb-expand { left:34px; }

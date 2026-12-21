@@ -169,6 +169,13 @@ function setWidgetEmpty(target, message) {
     addGroup(group, state, () => {
       $('page').querySelector('.kb').dispatchEvent(new CustomEvent('editor-example', {detail: state[name]}));
     }, page.name, name, [['empty', 'Пустая заглушка'], ['demo', 'Демо-данные']]);
+    if (page.layoutMode === 'База знаний') {
+      const toggle = document.createElement('label');
+      toggle.className = 'back-option';
+      toggle.innerHTML = '<input type="checkbox" role="switch">Кнопка «Назад»';
+      toggle.onchange = () => $('page').toggleAttribute('data-back', toggle.firstChild.checked);
+      group.querySelector('.df-options').append(toggle);
+    }
   }
   function updateExampleOptions() {
     const editing = !$('app').hidden && !$('stage').classList.contains('is-read');
@@ -177,6 +184,8 @@ function setWidgetEmpty(target, message) {
       group.hidden = !editing || $('page').dataset.page !== id || mode === 'catalog';
       if (group.hidden) continue;
       const title = mode === 'results' ? 'Поиск' : 'База знаний';
+      const toggle = group.querySelector('.back-option');
+      if (toggle) toggle.hidden = mode !== 'base';
       group.querySelector('.df-group').textContent = title;
       group.querySelector('[role=radiogroup]').setAttribute('aria-label', title);
     }

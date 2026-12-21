@@ -12,16 +12,16 @@ function createLayoutSettings(root, widget, initialMode, onModeChange) {
     maxWidth: 1400,
     styles: '<link rel="stylesheet" href="widgets/layout/settings.css">',
     actionTitle: 'Сбросить настройки',
-    properties: `<label class="pe__label" for="layout-mode">Отображать</label>
+    properties: `<label class="pe__label" for="layout-mode">Содержимое</label>
       <button type="button" class="choice" id="layout-mode"><span class="btn__caption">${initial}</span></button>
       <span class="pe__label" data-mode="catalog">Раздел</span>
       <span class="layout-directory" data-mode="catalog" role="combobox" aria-label="Раздел" aria-disabled="true" aria-expanded="false">
         <span class="directory-value"></span>
         <span class="directory-clear" aria-hidden="true">&#xe66c;</span>
       </span>
-      <label data-mode="results" class="pe__label" for="layout-article-page">Открывать статью на</label>
+      <label data-mode="results" class="pe__label" for="layout-article-page">Переход к статье</label>
       <button data-mode="results" type="button" class="choice" id="layout-article-page"></button>
-      <label data-mode="results" class="pe__label" for="layout-return-page">Возвращать из поиска на</label>
+      <label data-mode="results" class="pe__label" for="layout-return-page">Возвращаться на</label>
       <button data-mode="results" type="button" class="choice" id="layout-return-page"></button>`,
     mount($, choice) {
       const value = $('.directory-value');
