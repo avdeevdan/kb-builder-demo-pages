@@ -1,12 +1,38 @@
+#page {
+  --site-width: 1200px;
+  --frame-inset: 16px;
+  /* 12 px свободного места и 1 px внешней рамки виджета. */
+  --section-gutter: 13px;
+}
 #page:has(.kb) {
   display: flex;
   flex-direction: column;
-  padding: 0 16px 16px;
+  padding: 0 calc(var(--frame-inset) / var(--page-scale, 1)) 16px;
   overflow: hidden auto;
   scrollbar-width: none;
   overscroll-behavior: contain;
 }
+#page:not([data-phone]) .kb-section {
+  padding-inline: calc(var(--section-gutter) / var(--page-scale, 1));
+}
 #page .demo-header-section { margin-top: 16px; }
+.site-title-section {
+  flex: 0 0 60px;
+  display: grid;
+  align-items: center;
+  border-radius: 2px;
+}
+#site-title {
+  width: min(var(--site-width), 100%);
+  margin: 0 auto 8px;
+  font: 600 38px/44px Inter, sans-serif;
+  letter-spacing: -.0141em;
+  color: #000;
+}
+.stage:not(.is-read) .site-title-section:hover {
+  outline: 1px solid var(--border-info_border-color, #8066ff);
+}
+.site-title-section + .kb-section { margin-top: 1px; }
 .kb-section {
   display: flex;
   justify-content: center;
@@ -126,8 +152,8 @@
 #page .kb-article[data-empty] { min-height: 100%; }
 /* Обводки, тулбары и окна редактора поверх сайта остаются в масштабе 1:1. */
 #page :is(.kb-editor, .layout-editor, .kb-frame, .promo-stack__tools),
-#page :is(.kb-section, .kb-child)::before,
-#page :is(.demo-header-section, .demo-header-stack)::after {
+#page :is(.kb-section, .kb-child, .kb-columns)::before,
+#page :is(.demo-header-section, .kb-stack, .kb-columns)::after {
   zoom: calc(1 / var(--page-scale, 1));
 }
 .kb-stack {
@@ -137,7 +163,7 @@
 }
 .kb {
   position: relative;
-  width: min(1200px, 100%);
+  width: min(var(--site-width, 1200px), 100%);
   height: 100%;
   margin: auto;
   color: #141414;

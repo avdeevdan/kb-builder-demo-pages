@@ -38,6 +38,7 @@ function createNavigationScreen(root, back, embedded) {
           <label class="pe__label" for="pin">Фиксировать при скролле</label>
           <input id="pin" type="checkbox" checked>
           <span class="pe__label">Клик по папке</span><button type="button" class="choice" id="folder">Открывать папку</button>`,
+    extraProperties: '<div class="pe__card properties"><label class="pe__label" for="collapseAdaptive">Сворачивать в адаптиве</label><input id="collapseAdaptive" type="checkbox" checked></div>',
     examples: embedded ? '' : navigationSizeExamples(),
     mount($, choice) {
       const content = embedded?.content || $('nav');
@@ -68,6 +69,7 @@ function createNavigationScreen(root, back, embedded) {
         update() {
           for (const nav of navigations) {
             nav.classList.toggle('pin', $('#pin').checked);
+            nav.parentElement?.toggleAttribute('data-collapse-adaptive', $('#collapseAdaptive').checked);
           }
         },
         action() {

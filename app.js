@@ -50,7 +50,7 @@ function setWidgetEmpty(target, message) {
     onDevice: device => {
       $('page').toggleAttribute('data-phone', device === 'phone');
       $('page').scrollTop = 0;
-      fitPage(!pages.floating);
+      fitPage();
     },
     onMode: mode => {
       syncDevices();
@@ -73,22 +73,31 @@ function setWidgetEmpty(target, message) {
   $('header').addEventListener('click', event => {
     if (event.target.closest('.bhd__zoom')) event.stopPropagation();
   }, true);
-  function fitPage(docked) {
-    const zoom = docked && header.device === 'desktop' ? 95 : 100;
+  const canvas = $('page').parentElement;
+  function fitPage() {
+    const available = canvas.clientWidth - $('dragL').offsetWidth - $('dragR').offsetWidth;
+    if (available <= 0) return;
+    let zoom = 100;
+    if (header.device === 'desktop') {
+      const style = getComputedStyle($('page'));
+      const px = name => parseFloat(style.getPropertyValue(name));
+      const side = px('--frame-inset') + px('--section-gutter');
+      zoom = Math.max(1, Math.min(100, Math.floor((available - 2 * side) * 100 / px('--site-width'))));
+    }
     $('page').style.setProperty('--page-scale', zoom / 100);
     header.setZoom(zoom);
   }
   const pages = LeftSidebar.mount($('lsb'), {
     pages: sitePages,
     active: 1,
-    onDock: fitPage,
     onSelect: page => {
       $('page').dispatchEvent(new CustomEvent('site-page', {detail: page}));
       syncDevices(page.home === true);
     },
   });
   syncDevices(true);
-  fitPage(!pages.floating);
+  fitPage();
+  new ResizeObserver(fitPage).observe(canvas);
   $('page').addEventListener('open-site-page', event => pages.select(event.detail));
 
   const splitter = $('lsb').querySelector('.pages-resizer');

@@ -218,20 +218,12 @@
 .demo-header-menu i { display: block; width: 20px; height: 1px; background: var(--icon-icon-color, #333); }
 .demo-header-menu i:nth-child(2) { width: 14px; }
 .demo-header-links { flex-wrap: wrap; gap: 16px; font-size: 16px; }
-.stage:not(.is-read) :is(.demo-header-section, .demo-header-stack):hover::after {
+.stage:not(.is-read) .demo-header-section:hover::after {
   content: '';
   position: absolute;
   inset: 0;
   border: 1px solid var(--header-outline);
   pointer-events: none;
-}
-.stage:not(.is-read) .demo-header-section:has(.demo-header-stack:hover)::after {
-  border: 0;
-  --dash-x: repeating-linear-gradient(90deg, var(--header-outline) 0 4px, transparent 4px 8px);
-  --dash-y: repeating-linear-gradient(0deg, var(--header-outline) 0 4px, transparent 4px 8px);
-  background: var(--dash-x) top / 100% 1px, var(--dash-x) bottom / 100% 1px,
-    var(--dash-y) left / 1px 100%, var(--dash-y) right / 1px 100%;
-  background-repeat: no-repeat;
 }
 
 /* Телефон — область сайта в конструкторе, Figma 168:13151. */
@@ -254,10 +246,37 @@
 #page[data-phone] .demo-header-stack { min-height: 44px; }
 #page[data-phone] .demo-header-brand { width: 100%; flex-direction: row-reverse; justify-content: space-between; }
 #page[data-phone] .demo-header-logo { font: 20px "Maison Neue Extended", Inter, sans-serif; letter-spacing: normal; }
-#page[data-phone] :is(.demo-header-links, .demo-header-menu i, .kb-navigation) { display: none; }
+#page[data-phone] :is(.demo-header-links, .demo-header-menu i) { display: none; }
+#page[data-phone] .kb-navigation { display:block; }
+.adaptive-navigation,
+.is-read #page[data-phone] .kb-navigation[data-collapse-adaptive] { display:none; }
+.is-read #page[data-phone]:has(.kb-navigation[data-collapse-adaptive]) .adaptive-navigation {
+  display:grid;
+  place-items:center;
+  position:sticky;
+  bottom:0; /* 12px уже заданы нижним отступом фрейма */
+  align-self:flex-end;
+  z-index:5;
+  flex:none;
+  width:56px;
+  height:56px;
+  margin-top:-56px;
+  padding:0 0 1px;
+  border-radius:50%;
+  background:#dbdbdb;
+  color:#333;
+  font:32px/1 cbuc-icons24;
+  box-shadow:0 4px 8px #00000024;
+  cursor:default;
+}
+#page[data-phone] .kb-navigation { grid-row:2; padding-top:0; }
+#page[data-phone] .kb-navigation nav { padding-top:0; }
+#page[data-phone] .kb-stack { display:contents; }
+#page[data-phone] .kb-search-slot { grid-row:1; }
+#page[data-phone] .promo-stack { grid-row:3; margin-top:12px; }
 #page[data-phone] .demo-header-menu { padding: 3px 4px 5px; }
 #page[data-phone] .demo-header-menu::before { content: '\ea90'; color: #47382f; font: 24px/1 cbuc-icons24; }
-#page[data-phone] .kb-section { margin-top: 24px; }
+#page[data-phone] #site-title { font-size: 28px; line-height: 34px; }
 #page[data-phone] .kb-columns { grid-template-columns: minmax(0, 1fr); --content-gap: 0px; }
 .stage:not(.is-read) #page[data-phone] .kb-columns::after { content: none; }
 #page[data-phone] .kb-search-slot {

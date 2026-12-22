@@ -45,6 +45,7 @@ ${config.styles || ""}
         <div class="pe__card properties">
           ${config.properties}
         </div>
+        ${config.extraProperties || ''}
         <div class="pe__card dimensions">
           <label class="pe__label" for="width">Ширина</label>
           <div class="pe__dim"><input id="width" name="width" class="pe__dim-value" type="number" min="${minWidth}" max="${widthMax}" readonly><button type="button" class="pe__dim-unit" data-axis="width"><span class="btn__caption">px</span></button></div>
