@@ -42,7 +42,18 @@ function setWidgetEmpty(target, message) {
   const header = BuilderHeader.mount($('header'), {
     title: 'С чистого листа',
     mode: 'edit',
+    devices: [
+      {id: 'desktop', label: 'Компьютер', glyph: 'E730'},
+      {id: 'phone', label: 'Телефон', glyph: 'E637'},
+      {id: 'more', label: 'Другие размеры', glyph: 'EAB4'},
+    ],
+    onDevice: device => {
+      $('page').toggleAttribute('data-phone', device === 'phone');
+      $('page').scrollTop = 0;
+      fitPage(!pages.floating);
+    },
     onMode: mode => {
+      syncDevices();
       $('stage').classList.toggle('is-read', mode === 'read');
       if (frame.value.scenario !== mode) frame.select(mode);
     },
@@ -54,12 +65,16 @@ function setWidgetEmpty(target, message) {
     },
   });
 
-  // Масштаб пока меняется только при закреплении и сворачивании панели.
+  function syncDevices(home = Boolean($('page').querySelector('.kb-home'))) {
+    $('header').querySelector('[data-bhd-device="more"]').disabled = true;
+    $('header').querySelector('[data-bhd-device="phone"]').disabled = !home;
+    if (!home) header.setDevice('desktop');
+  }
   $('header').addEventListener('click', event => {
     if (event.target.closest('.bhd__zoom')) event.stopPropagation();
   }, true);
   function fitPage(docked) {
-    const zoom = docked ? 95 : 100;
+    const zoom = docked && header.device === 'desktop' ? 95 : 100;
     $('page').style.setProperty('--page-scale', zoom / 100);
     header.setZoom(zoom);
   }
@@ -67,8 +82,12 @@ function setWidgetEmpty(target, message) {
     pages: sitePages,
     active: 1,
     onDock: fitPage,
-    onSelect: page => $('page').dispatchEvent(new CustomEvent('site-page', {detail: page})),
+    onSelect: page => {
+      $('page').dispatchEvent(new CustomEvent('site-page', {detail: page}));
+      syncDevices(page.home === true);
+    },
   });
+  syncDevices(true);
   fitPage(!pages.floating);
   $('page').addEventListener('open-site-page', event => pages.select(event.detail));
 
@@ -172,8 +191,9 @@ function setWidgetEmpty(target, message) {
     if (page.layoutMode === 'База знаний') {
       const toggle = document.createElement('label');
       toggle.className = 'back-option';
-      toggle.innerHTML = '<input type="checkbox" role="switch">Кнопка «Назад»';
+      toggle.innerHTML = '<input type="checkbox" role="switch" checked>Кнопка «Назад»';
       toggle.onchange = () => $('page').toggleAttribute('data-back', toggle.firstChild.checked);
+      toggle.onchange();
       group.querySelector('.df-options').append(toggle);
     }
   }

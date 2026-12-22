@@ -8,7 +8,7 @@
 .stage:not(.is-read) .kb-home .promo-stack:is(:hover, .is-selected)::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -1px;
   border: 1px solid var(--line);
   border-radius: 2px;
   pointer-events: none;
@@ -26,7 +26,7 @@
 }
 .home-promo__content {
   width: 100%;
-  padding-block: 12px 24px;
+  padding-bottom: 24px;
   display: grid;
   gap: 36px;
 }
@@ -233,3 +233,86 @@
     var(--dash-y) left / 1px 100%, var(--dash-y) right / 1px 100%;
   background-repeat: no-repeat;
 }
+
+/* Телефон — область сайта в конструкторе, Figma 168:13151. */
+@font-face {
+  font-family: "Maison Neue Extended";
+  font-weight: 400;
+  src: local("Maison Neue Extended Book"), local("MaisonNeueExtended-Book");
+}
+@font-face {
+  font-family: "Maison Neue Extended";
+  font-weight: 600;
+  src: local("Maison Neue Extended Demi"), local("MaisonNeueExtended-Demi");
+}
+#page[data-phone] {
+  width: 400px;
+  padding: 0 12px 12px;
+  --side-panel-max: 376px;
+}
+#page[data-phone] .demo-header-section { margin-top: 12px; }
+#page[data-phone] .demo-header-stack { min-height: 44px; }
+#page[data-phone] .demo-header-brand { width: 100%; flex-direction: row-reverse; justify-content: space-between; }
+#page[data-phone] .demo-header-logo { font: 20px "Maison Neue Extended", Inter, sans-serif; letter-spacing: normal; }
+#page[data-phone] :is(.demo-header-links, .demo-header-menu i, .kb-navigation) { display: none; }
+#page[data-phone] .demo-header-menu { padding: 3px 4px 5px; }
+#page[data-phone] .demo-header-menu::before { content: '\ea90'; color: #47382f; font: 24px/1 cbuc-icons24; }
+#page[data-phone] .kb-section { margin-top: 24px; }
+#page[data-phone] .kb-columns { grid-template-columns: minmax(0, 1fr); --content-gap: 0px; }
+.stage:not(.is-read) #page[data-phone] .kb-columns::after { content: none; }
+#page[data-phone] .kb-search-slot {
+  --panel-left: 0px;
+  --panel-right: auto;
+  --side-panel-max: 376px;
+}
+#page[data-phone] .kb-search input { font-size: 15px; }
+#page[data-phone] .home-promo__content { padding-bottom: 0; }
+#page[data-phone] .promo-products,
+#page[data-phone] .promo-services { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+#page[data-phone] .promo-products .promo-tile { padding: 12px; gap: 12px; }
+#page[data-phone] .promo-caption { flex: 1; grid-template-columns: minmax(0, 1fr); }
+#page[data-phone] .promo-title {
+  display: -webkit-box;
+  font: 400 16px/24px Inter, sans-serif;
+  letter-spacing: -.0141em;
+  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+}
+#page[data-phone] .promo-tile:has(.promo-tag, .promo-icon--marking) .promo-title {
+  display: block;
+  white-space: nowrap;
+}
+#page[data-phone] .promo-icon--marking + .promo-caption br { display: none; }
+#page[data-phone] .promo-tag {
+  font: 600 14px/20px "Maison Neue Extended", Inter, sans-serif;
+  letter-spacing: normal;
+}
+#page[data-phone] .promo-services { gap: 12px 8px; }
+#page[data-phone] .promo-icon--knowledge + .promo-caption .promo-tag { font-size: 16px; }
+#page[data-phone] .promo-services .promo-title { font-size: 14px; line-height: normal; }
+#page[data-phone] .promo-services--desk { row-gap: 0; }
+#page[data-phone] .promo-services--desk .promo-tile { align-items: center; }
+#page[data-phone] .home-promo h2 { font-size: 20px; line-height: 24px; }
+#page[data-phone] .promo-solutions {
+  padding: 16px;
+  min-height: 453px;
+  gap: 12px;
+}
+#page[data-phone] .promo-solutions h2 { font-size: 24px; line-height: 1.3; }
+#page[data-phone] .promo-solutions h2 span { display: block; }
+#page[data-phone] .promo-ideas li { width: auto; padding: 11px 16px; font-size: 14px; }
+#page[data-phone] .promo-solutions__floor,
+#page[data-phone] .promo-solutions__art img { display: none; }
+#page[data-phone] .promo-solutions__art {
+  width: 379.5px;
+  height: 199.5px;
+  right: -179.5px;
+  bottom: -66.5px;
+  background: url('../assets/home-promo/solutions-mobile.png') center / cover;
+}
+#page[data-phone] .promo-cta > section { min-height: 0; padding: 24px 20px; }
+#page[data-phone] .promo-cta .promo-cta__launch { padding-bottom: 40px; }
+#page[data-phone] .promo-cta p { max-width: none; font-size: 14px; margin-bottom: 24px; }
+#page[data-phone] .promo-cta__launch p { max-width: 222px; }
+#page[data-phone] .promo-cta__art { top: 15px; left: 232px; }
+#page[data-phone] .promo-cta__label { font-size: 17px; }

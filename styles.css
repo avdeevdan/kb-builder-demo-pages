@@ -37,6 +37,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 #app{position:relative;width:1600px;height:900px;background:var(--constructor-bg);display:flex;flex-direction:column}
 /* Шапка в режиме редактирования: фон окна конструктора задаёт прототип (builder-header.css) */
 .bhd--editing{background:var(--constructor-bg)}
+#header [data-bhd-device]:disabled{pointer-events:none}
 #header.bhd { padding-right: var(--offset-offset_st); }
 .stage.is-read { --constructor-bg: var(--background-unaccented_background-color); }
 .stage:not(.is-read) .read-tools,

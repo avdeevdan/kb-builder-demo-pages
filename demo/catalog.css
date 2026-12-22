@@ -14,15 +14,16 @@
   flex: none;
   border-radius: 2px;
 }
-.stage:not(.is-read) .kb-section:has(> .kb.selected, .kb-editor:not([hidden]), .promo-stack.is-selected, .kb-home .kb-child:hover)::before {
+.stage:not(.is-read) .kb-section:has(> .kb.selected, .kb-editor:not([hidden]), .kb-child.is-selected, .kb-home .kb-child:hover)::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -1px;
   border: 1px dashed #8066ff80;
   border-radius: inherit;
   pointer-events: none;
 }
 .kb-columns {
+  --content-gap:12px;
   display: grid;
   column-gap: 8px;
   grid-template-columns: min(var(--navigation-width), 100% - 8px) minmax(0, 1fr);
@@ -31,35 +32,40 @@
 #page .kb-columns { height: auto; }
 #page .kb-navigation { align-self: start; }
 .kb-nav-stack { display:contents; }
+.kb-nav-stack > .kb-navigation { padding-top:var(--nav-inset, 8px); }
 .kb-back-row { display:none; }
 .stage:not(.is-read) #page[data-back] .kb[data-editor-mode="base"] .kb-nav-stack,
 .is-read #page[data-back] .kb:not(.inline-results) .kb-nav-stack {
   display:flex;
   flex-direction:column;
   min-width:0;
-  gap:32px;
+  --nav-inset:0px;
+  padding-top:7px;
+  gap:calc(7px + var(--content-gap));
   align-self:start;
 }
 .stage:not(.is-read) #page[data-back] .kb[data-editor-mode="base"] .kb-nav-stack > .kb-navigation {
   align-self:stretch;
-  height:var(--home-nav-height, 465px);
 }
-.stage:not(.is-read) #page[data-back] .kb[data-editor-mode="base"] .kb-nav-stack:is(.selected *, :hover, :has(.kb-editor:not([hidden]))) {
+.stage:not(.is-read) #page[data-back] .kb[data-editor-mode="base"]:not(.selected) .kb-nav-stack:has(.kb-editor:not([hidden]), .kb-back-row.is-selected) {
   outline:1px dashed #8066ff99;
-  outline-offset:-1px;
+  outline-offset:0;
 }
 .stage:not(.is-read) #page[data-back] .kb[data-editor-mode="base"] .kb-back-row,
 .is-read #page[data-back] .kb:not(.inline-results) .kb-back-row {
   display:flex;
-  align-items:center;
+  align-self:flex-start;
+  position:relative;
   flex:none;
-  height:46px;
 }
-.stage:not(.is-read) .kb-back-row { pointer-events:none; }
-.stage:not(.is-read) .kb-nav-stack:is(.selected *, :hover, :has(.kb-editor:not([hidden]))) .kb-back-row {
-  border-bottom:1px dashed #8066ff99;
-  box-sizing:border-box;
+#page .kb-back {
+  background:var(--background-same-secondary_same_background-color);
+  box-shadow:none;
 }
+.is-read #page .kb-back:hover {
+  background:var(--background-secondary_hover_background-color);
+}
+.stage:not(.is-read) .kb-back { pointer-events:none; }
 .is-read #page[data-back] .kb:not(.inline-results) .kb-nav-stack { align-self:stretch; }
 .is-read #page[data-back] .kb-nav-stack .kb-navigation:has(nav.pin) { flex:1; }
 #page .kb.inline-results nav > :not(.search-tree),
@@ -115,10 +121,7 @@
 #page .kb:has(.kb-article[data-empty]) .kb-columns {
   height: 100%;
 }
-#page .kb-navigation:has(nav[data-empty]) {
-  height: min(100%, var(--home-nav-height, 465px));
-}
-#page nav[data-empty] { min-height: 100%; }
+#page .kb-navigation nav[data-empty] { height: auto; }
 #page .kb-article-slot:has(.kb-article[data-empty]) { flex: 1; }
 #page .kb-article[data-empty] { min-height: 100%; }
 /* Обводки, тулбары и окна редактора поверх сайта остаются в масштабе 1:1. */
@@ -130,6 +133,7 @@
 .kb-stack {
   display: flex;
   flex-direction: column;
+  gap:var(--content-gap);
 }
 .kb {
   position: relative;
@@ -149,19 +153,19 @@
   left: 0;
 }
 #lsb .lsb__line:nth-child(n+4) { display: none; }
-.stage:not(.is-read) .kb:is(.selected, :has(.kb-editor:not([hidden]), .promo-stack.is-selected), .kb-home:has(.kb-child:hover)) > .kb-frame {
+.stage:not(.is-read) .kb:is(.selected, :has(.kb-editor:not([hidden]), .kb-child.is-selected), .kb-home:has(.kb-child:hover)) > .kb-frame {
   display: block;
   position: absolute;
-  inset: 0;
+  inset: -1px;
   pointer-events: none;
   z-index: 2;
   border: var(--layout-border, 1px solid var(--line));
   border-radius: 2px;
 }
-.kb:has(.kb-editor:not([hidden]), .promo-stack.is-selected) > .kb-frame {
+.kb:has(.kb-editor:not([hidden]), .kb-child.is-selected) > .kb-frame {
   --layout-border: 1px dashed #8066ff99;
 }
-.kb:has(.kb-editor:not([hidden]), .promo-stack.is-selected) > .kb-frame .wg__plus { display: none; }
+.kb:has(.kb-editor:not([hidden]), .kb-child.is-selected) > .kb-frame .wg__plus { display: none; }
 .stage:not(.is-read) .kb-section:has(.kb-home .kb-child:hover)::before {
   border-color: var(--border-info_border-color);
 }
@@ -183,7 +187,7 @@
   clip-path: inset(0 0 -16px);
 }
 /* Границей фиксации служит вся колонка, даже если список короче статьи. */
-.is-read #page .kb-navigation:has(> nav.pin) {
+.is-read #page:not([data-phone]) .kb-navigation:has(> nav.pin) {
   align-self: stretch;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -211,17 +215,62 @@
 .is-read #page .demo-header-section.is-pinned ~ .kb-section nav.pin .entry[aria-current] {
   box-shadow: 0 0 var(--blur-shadow-blur_b) var(--color-shadow-color_b);
 }
-.stage:not(.is-read) .kb:is(.selected, :has(.kb-editor:not([hidden]))) .kb-child:not(:hover)::before,
-.stage:not(.is-read) .kb-child:hover:where(:not(.promo-stack))::before {
+.stage:not(.is-read) .kb-child:is(:hover, .is-selected):where(:not(.promo-stack))::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -1px;
   z-index: 1;
   pointer-events: none;
   border: 1px dashed #8066ff99;
   border-radius: 2px;
 }
-.stage:not(.is-read) .kb-child:hover:where(:not(.promo-stack))::before { border: 1px solid var(--line); }
+.stage:not(.is-read) .kb-child:has(> .kb-editor:not([hidden]))::before { content:none; }
+.stage:not(.is-read) .kb-child:is(:hover, .is-selected):where(:not(.promo-stack))::before { border: 1px solid var(--line); }
+
+/* Разделитель при наведении внутри раскладки и при выборе вложенного виджета. */
+.stage:not(.is-read) .kb-columns {
+  position:relative;
+  --column-guide:1px dashed #8066ff99;
+}
+.stage:not(.is-read) .kb.selected .kb-columns:has(.kb-child:hover)::after,
+.stage:not(.is-read) .kb-columns:has(.kb-editor:not([hidden]), .kb-child.is-selected)::after {
+  content:'';
+  position:absolute;
+  grid-column:2;
+  inset-block:0;
+  left:-5px;
+  border-left:var(--column-guide);
+  pointer-events:none;
+}
+.stage:not(.is-read) .kb-stack {
+  position:relative;
+}
+.stage:not(.is-read) .kb.selected .kb-stack:has(> .kb-child:hover)::after,
+.stage:not(.is-read) .kb-stack:has(.kb-editor:not([hidden]), > .kb-child.is-selected)::after {
+  content:'';
+  position:absolute;
+  inset:-1px;
+  border:var(--column-guide);
+  border-radius:2px;
+  z-index:2;
+  pointer-events:none;
+}
+.stage:not(.is-read) .kb.selected .kb-nav-stack:has(> .kb-child:hover) {
+  outline:var(--column-guide);
+  outline-offset:0;
+}
+.stage:not(.is-read) .kb.selected .kb-columns:has(.kb-navigation:hover)::before {
+  content:'';
+  position:absolute;
+  grid-column:1;
+  inset:-1px;
+  border:var(--column-guide);
+  pointer-events:none;
+  z-index:1;
+}
+.stage:not(.is-read) #page[data-back] .kb.selected[data-editor-mode="base"] .kb-columns:has(.kb-nav-stack)::before {
+  content:none;
+}
 .kb-editor, .layout-editor {
   position: absolute;
   inset: 0;

@@ -6,7 +6,7 @@ function mountHomePromo(host, openAccounting) {
     ['Все о компаниях', 'profile', 'companies'],
     ['Документооборот', 'docs', 'documents'],
     ['Заказы<br>и поставки (EDI)', '', 'edi'],
-    ['Маркировка<br>и все госсистемы', '', 'marking'],
+    ['Маркировка <br>и все госсистемы', '', 'marking'],
     ['Торги и закупки', 'trade', 'trade'],
     ['Электронная<br>подпись', '', 'signature'],
     ['CRM для продаж', 'crm', 'crm'],
@@ -19,9 +19,9 @@ function mountHomePromo(host, openAccounting) {
     ['Зарплаты', 'staff', 'payroll'],
     ['Кадровый учет', 'staff', 'hr-records'],
     ['Корпоративный портал', 'my', 'handshake'],
-    ['Учет рабочего<br>времени', '', 'time-tracking'],
-    ['Вебинары<br>и коммуникации', '', 'webinars'],
-    ['Управление задачами<br>и проектами', '', 'tasks'],
+    ['Учет рабочего <br>времени', '', 'time-tracking'],
+    ['Вебинары <br>и коммуникации', '', 'webinars'],
+    ['Управление задачами <br>и проектами', '', 'tasks'],
     ['Управление знаниями', 'space', 'knowledge']
   ];
   const services = [
@@ -84,7 +84,7 @@ function mountHomePromo(host, openAccounting) {
       <section class="promo-solutions">
         ${image('solutions-floor', 'promo-solutions__floor')}
         <div class="promo-solutions__art"><img src="${asset}solutions-person.png" alt=""></div>
-        <h2>Готовые решения для автоматизации бизнеса</h2>
+        <h2>Готовые решения <span>для автоматизации бизнеса</span></h2>
         <ul class="promo-ideas">
           ${ideas.map(([title, subtitle, width]) => `<li style="--idea-width:${width}px">${title}${tag(subtitle)}</li>`).join('')}
         </ul>

@@ -40,10 +40,6 @@ const accountingBase = {
   }
   function showPage(page) {
     pages.get(Number(canvas.dataset.page))?.clearInline();
-    const homeNav = activeSection.querySelector('.kb-home .kb-navigation');
-    if (homeNav?.offsetHeight && !canvas.closest('.is-read')) {
-      canvas.style.setProperty('--home-nav-height', homeNav.offsetHeight + 'px');
-    }
     const section = pages.get(page.id)?.section || template.cloneNode(true);
     activeSection.replaceWith(section);
     if (!pages.has(page.id)) {
@@ -199,7 +195,7 @@ function mountCatalog(root, page, routeSearch) {
     const stack = document.createElement('div');
     stack.className = 'kb-nav-stack';
     const row = document.createElement('div');
-    row.className = 'kb-back-row';
+    row.className = 'kb-child kb-back-row';
     row.append(back);
     const navigationSlot = nav.parentElement;
     navigationSlot.replaceWith(stack);
@@ -321,6 +317,8 @@ function mountCatalog(root, page, routeSearch) {
     layoutHost.hidden = target !== root;
     if (layoutHost.hidden) layout.closeSettings();
     root.classList.toggle('selected', target === root);
+    const backRow = root.querySelector('.kb-back-row');
+    backRow?.classList.toggle('is-selected', target === backRow);
     if (promoStack) {
       const selected = target === promoStack;
       promoStack.classList.toggle('is-selected', selected);
@@ -343,7 +341,7 @@ function mountCatalog(root, page, routeSearch) {
     editors.push({widget, content, host, editor});
   }
   attachEditor(nav, createNavigationScreen, {
-    paddingTop: Math.round((searchDefaults.height - 31) / 2),
+    paddingTop: page.layoutMode === 'База знаний' ? 0 : Math.round((searchDefaults.height - 31) / 2),
     setWidth: width => root.style.setProperty('--navigation-width',
       width === 'max-content' ? navigationDefaults.width + 'px' : width)
   });
