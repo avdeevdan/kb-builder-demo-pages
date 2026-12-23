@@ -93,6 +93,9 @@
 }
 .stage:not(.is-read) .kb-back { pointer-events:none; }
 .is-read #page[data-back] .kb:not(.inline-results) .kb-nav-stack { align-self:stretch; }
+.is-read #page[data-back] .kb[data-base]:not(.inline-results) .kb-nav-stack {
+  gap: calc(13px + var(--content-gap));
+}
 .is-read #page[data-back] .kb-nav-stack .kb-navigation:has(nav.pin) { flex:1; }
 #page .kb.inline-results nav > :not(.search-tree),
 #page .kb.inline-results .kb-article > :not(.article-results) { display:none; }
@@ -179,7 +182,7 @@
   left: 0;
 }
 #lsb .lsb__line:nth-child(n+4) { display: none; }
-.stage:not(.is-read) .kb:is(.selected, :has(.kb-editor:not([hidden]), .kb-child.is-selected), .kb-home:has(.kb-child:hover)) > .kb-frame {
+.stage:not(.is-read) .kb:is(.selected, .kb-home:has(.kb-child:hover):not(:has(.kb-editor:not([hidden]), .kb-child.is-selected))) > .kb-frame {
   display: block;
   position: absolute;
   inset: -1px;
@@ -188,10 +191,6 @@
   border: var(--layout-border, 1px solid var(--line));
   border-radius: 2px;
 }
-.kb:has(.kb-editor:not([hidden]), .kb-child.is-selected) > .kb-frame {
-  --layout-border: 1px dashed #8066ff99;
-}
-.kb:has(.kb-editor:not([hidden]), .kb-child.is-selected) > .kb-frame .wg__plus { display: none; }
 .stage:not(.is-read) .kb-section:has(.kb-home .kb-child:hover)::before {
   border-color: var(--border-info_border-color);
 }
@@ -253,13 +252,12 @@
 .stage:not(.is-read) .kb-child:has(> .kb-editor:not([hidden]))::before { content:none; }
 .stage:not(.is-read) .kb-child:is(:hover, .is-selected):where(:not(.promo-stack))::before { border: 1px solid var(--line); }
 
-/* Разделитель при наведении внутри раскладки и при выборе вложенного виджета. */
+/* Разделитель только при наведении внутри выбранной раскладки. */
 .stage:not(.is-read) .kb-columns {
   position:relative;
   --column-guide:1px dashed #8066ff99;
 }
-.stage:not(.is-read) .kb.selected .kb-columns:has(.kb-child:hover)::after,
-.stage:not(.is-read) .kb-columns:has(.kb-editor:not([hidden]), .kb-child.is-selected)::after {
+.stage:not(.is-read) .kb.selected .kb-columns:has(.kb-child:hover)::after {
   content:'';
   position:absolute;
   grid-column:2;
@@ -304,6 +302,15 @@
   z-index: 3;
 }
 .kb-article { overflow: auto; scrollbar-width: none; }
+/* Выдача прокручивается с запасом под тени по бокам, карточки остаются в границах виджета. */
+.stage:not(.is-read) #page .kb[data-editor-mode="results"][data-example="demo"] .kb-article,
+.is-read #page .kb-article:has(> .article-results:not([hidden])) {
+  margin-inline: -12px;
+}
+.stage:not(.is-read) #page .kb[data-editor-mode="results"][data-example="demo"] .kb-article .article-results,
+.is-read #page .kb-article > .article-results:not([hidden]) {
+  padding-inline: 12px;
+}
 .is-read #page .kb-article-slot.has-content-above::before,
 .is-read #page .kb-article-slot.has-content-below::after {
   content: "";
@@ -316,6 +323,64 @@
   background: linear-gradient(to bottom, var(--color-shadow-color_b), transparent);
 }
 .is-read #page .kb-article-slot.has-content-above::before { top: 0; }
+.is-read #page .kb:not(.inline-results) .accounting-article {
+  --article-inset: 24px;
+  --lead-gap-adjust: -16px;
+}
+.is-read #page .kb:not(.inline-results) .accounting-lead {
+  display: contents;
+}
+.is-read #page .kb:not(.inline-results) .accounting-outline {
+  position: sticky;
+  top: 91px;
+  right: auto;
+  order: -1;
+  align-self: flex-end;
+  width: 28px;
+  height: 0;
+  margin-right: -40px;
+  margin-bottom: -32px;
+  grid-auto-rows: 2px;
+  z-index: 1;
+}
+/* Заголовок закрепляется в пределах всей статьи, включая блоки после вступления. */
+.is-read #page .kb:not(.inline-results) .accounting-lead h1 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 48px;
+  line-height: 48px;
+  margin-bottom: var(--lead-gap-adjust);
+}
+.is-read #page .kb:not(.inline-results) .accounting-intro:first-of-type {
+  margin-bottom: var(--lead-gap-adjust);
+}
+.is-read #page .kb:not(.inline-results) .has-content-above:has(.accounting-article:not([hidden]))::before {
+  top: 40px;
+}
+.is-read #page .kb:not(.inline-results) .has-content-above .accounting-lead h1 {
+  font-size: 20px;
+  line-height: 24px;
+  height: 40px;
+  padding-block: 8px;
+  background: var(--background-background-color);
+  box-sizing: border-box;
+  width: 100cqi;
+  padding-left: var(--article-inset);
+  margin-left: calc(-1 * var(--article-inset));
+  margin-top: calc(-1 * var(--article-inset));
+  margin-bottom: calc(var(--lead-gap-adjust) + var(--article-inset) + 8px);
+}
+@container (max-width: 640px) {
+  .is-read #page .kb:not(.inline-results) .accounting-article {
+    --article-inset: 16px;
+    --lead-gap-adjust: -8px;
+  }
+  .is-read #page .kb:not(.inline-results) .accounting-outline {
+    margin-right: -36px;
+    margin-bottom: -24px;
+  }
+}
 .is-read #page .kb-article-slot.has-content-below::after { bottom: 0; transform: scaleY(-1); }
 .is-read #page .kb-section:has(.kb-article-slot) {
   flex: 1;

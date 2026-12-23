@@ -22,3 +22,9 @@
 .article-views .option + .option { margin-top: 6px; }
 :host([data-layout="results"]) .kb-article > .accounting-article,
 :host(:not([data-layout="results"])) .kb-article > .article-results { display: none; }
+:host([data-layout="results"]) .kb-article {
+  margin-inline: -12px;
+}
+:host([data-layout="results"]) .kb-article > .article-results {
+  padding-inline: 12px;
+}

@@ -15,6 +15,7 @@
   background:radial-gradient(circle at 8px 8px, white 6px, transparent 6.5px) #ddd;
 }
 .widget-options .back-option input:checked { background:radial-gradient(circle at 16px 8px, white 6px, transparent 6.5px) #ff7033; }
+.df-team .team-note { color: var(--text-secondary_text-color); }
 .widget-options .df-radio { position:relative; cursor:pointer; }
 .widget-options input { position:absolute; opacity:0; width:1px; height:1px; }
 .widget-options .df-radio:has(:focus-visible) { outline:2px solid var(--line,#8066ff); border-radius:4px; }
@@ -38,6 +39,19 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 /* Шапка в режиме редактирования: фон окна конструктора задаёт прототип (builder-header.css) */
 .bhd--editing{background:var(--constructor-bg)}
 #header [data-bhd-device]:disabled{pointer-events:none}
+#header :disabled .adaptive-change { display: none; }
+.adaptive-change {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 5px);
+  width: 8px;
+  height: 8px;
+  background: var(--icon-warning_icon-color);
+  mask: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjgiIGhlaWdodD0iOCIgdmlld0JveD0iMCAwIDggOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9IiYjMjA4OyYjMTUyOyYjMjA4OyYjMTg5OyYjMjA4OyYjMTgwOyYjMjA4OyYjMTg0OyYjMjA4OyYjMTg2OyYjMjA4OyYjMTc2OyYjMjA5OyYjMTMwOyYjMjA4OyYjMTkwOyYjMjA5OyYjMTI4OyAmIzIwOTsmIzEyOTsmIzIwODsmIzE3NzsmIzIwOTsmIzEyODsmIzIwODsmIzE5MDsmIzIwOTsmIzEyOTsmIzIwODsmIzE3NjsiPgo8cGF0aCBpZD0iJiMyMzg7JiMxNTU7JiMxNTI7IiBkPSJNOCAwVjhMMCAwSDhaIiBmaWxsPSIjRTZBMTE5Ii8+CjwvZz4KPC9zdmc+Cg==") center no-repeat;
+}
+.adaptive-change:hover {
+  background: var(--icon-warning_hover_icon-color);
+}
 #header.bhd { padding-right: var(--offset-offset_st); }
 .stage.is-read { --constructor-bg: var(--background-unaccented_background-color); }
 .stage:not(.is-read) .read-tools,

@@ -223,6 +223,7 @@
   position: absolute;
   inset: 0;
   border: 1px solid var(--header-outline);
+  border-radius: 2px;
   pointer-events: none;
 }
 

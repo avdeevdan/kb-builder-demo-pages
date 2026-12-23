@@ -110,6 +110,14 @@ ${config.styles || ""}
   const $ = selector => root.querySelector(selector);
   const form = $('form');
   const header = form.querySelector('.pe__head');
+  function liftSettings(rect, left = rect.left, top = rect.top) {
+    form.popover = 'manual';
+    form.showPopover();
+    form.style.setProperty('--panel-scale', rect.width / form.getBoundingClientRect().width);
+    const zoom = form.currentCSSZoom || 1;
+    form.style.setProperty('--panel-x', left / zoom + 'px');
+    form.style.setProperty('--panel-y', top / zoom + 'px');
+  }
   let drag;
   header.onpointerdown = event => {
     if (!event.isPrimary || event.button !== 0 || event.target.closest('button, .pe__cmds')) return;
@@ -125,9 +133,7 @@ ${config.styles || ""}
     if (!form.matches(':popover-open')) {
       if (Math.hypot(dx, dy) < 3) return;
       // Верхний слой позволяет выйти за область прокрутки холста.
-      form.popover = 'manual';
-      form.showPopover();
-      form.style.setProperty('--panel-scale', rect.width / form.getBoundingClientRect().width);
+      liftSettings(rect);
     }
     const zoom = form.currentCSSZoom || 1;
     const left = Math.max(160 - rect.width, Math.min(innerWidth - 80, rect.left + dx));
@@ -417,6 +423,8 @@ ${config.styles || ""}
   function closeSettings() {
     form.removeAttribute('popover');
     form.style.removeProperty('--panel-scale');
+    form.style.removeProperty('--panel-x');
+    form.style.removeProperty('--panel-y');
     settings.hidden = true;
     gear.setAttribute('aria-expanded', 'false');
     sizeButton.setAttribute('aria-expanded', 'false');
@@ -442,6 +450,15 @@ ${config.styles || ""}
       }
     }
     sizeEditor(directSize);
+    const page = embedded?.widget.closest('#page[data-phone]');
+    if (page && !form.matches(':popover-open')) {
+      const rect = form.getBoundingClientRect();
+      const canvas = page.parentElement.getBoundingClientRect();
+      const anchor = embedded.widget.getBoundingClientRect();
+      const left = Math.max(canvas.left, Math.min(anchor.right + 6, canvas.right - rect.width - 8));
+      const top = Math.max(canvas.top, Math.min(rect.top, canvas.bottom - rect.height - 8));
+      liftSettings(rect, left, top);
+    }
   }
   gear.onclick = () => openSettings(false);
   sizeButton.onclick = () => openSettings(true);

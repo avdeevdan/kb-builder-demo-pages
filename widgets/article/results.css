@@ -3,7 +3,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--offset-offset_xs);
   margin: 0;
-  padding: 8px;
+  padding: 8px 0;
   list-style: none;
   color: var(--text-text-color);
   font: 400 14px/17px Inter, sans-serif;
@@ -22,6 +22,9 @@
   background: var(--background-background-color);
   box-shadow: 0 0 var(--blur-shadow-blur_c) var(--color-shadow-color_c);
   overflow-wrap: anywhere;
+}
+.article-results > li:hover {
+  box-shadow: 0 0 var(--blur-shadow-blur_b) var(--color-shadow-color_b);
 }
 .article-results__path {
   display: flex;

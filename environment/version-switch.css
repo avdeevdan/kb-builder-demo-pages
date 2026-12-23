@@ -1,4 +1,4 @@
-.demo-version-switch {
+.demo-version-switch:not([hidden]) {
   display: flex;
   align-items: center;
   gap: 8px;

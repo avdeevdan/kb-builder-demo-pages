@@ -67,7 +67,15 @@ function setWidgetEmpty(target, message) {
 
   function syncDevices(home = Boolean($('page').querySelector('.kb-home'))) {
     $('header').querySelector('[data-bhd-device="more"]').disabled = true;
-    $('header').querySelector('[data-bhd-device="phone"]').disabled = !home;
+    const phone = $('header').querySelector('[data-bhd-device="phone"]');
+    phone.disabled = !home;
+    if (!phone.querySelector('.adaptive-change')) {
+      const marker = document.createElement('span');
+      marker.className = 'adaptive-change';
+      marker.title = 'Мобильная версия изменена';
+      marker.addEventListener('click', event => event.stopPropagation());
+      phone.append(marker);
+    }
     if (!home) header.setDevice('desktop');
   }
   $('header').addEventListener('click', event => {
@@ -154,6 +162,10 @@ function setWidgetEmpty(target, message) {
       st.style.transform = st.style.transform.replace(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/, (m, a, b) =>
         'translate(' + Math.round(a * dpr()) / dpr() + 'px, ' + Math.round(b * dpr()) / dpr() + 'px)');
     },
+    team: [
+      {label: 'Design', name: 'Авдеев Даниил'},
+      {label: 'Develop', name: 'Валов Александр'},
+    ],
     scenarios: [
       { id: 'edit', title: 'Настройка' },
       { id: 'read', title: 'Просмотр' },
@@ -179,6 +191,10 @@ function setWidgetEmpty(target, message) {
     },
     value: { scenario: header.mode },
   });
+
+  const [design, develop] = frame.panel.querySelectorAll('.df-team__info');
+  design.insertAdjacentHTML('beforeend', '<span class="df-team__name">Федотова Екатерина</span><span class="team-note">Описание</span>');
+  develop.insertAdjacentHTML('beforeend', '<span class="team-note">Задача</span>');
 
   const options = document.createElement('div');
   options.className = 'widget-options';
