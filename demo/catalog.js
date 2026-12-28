@@ -77,7 +77,7 @@ function addBaseExample(nav, articleHost) {
   articleHost?.insertAdjacentHTML('beforeend', `
     <article class="kb-example kb-guide">
       <h1>Как здесь появятся статьи</h1>
-      <p>Когда вы выберете базу знаний на Главной, слева появятся её разделы, а справа откроется статья. Для каждой базы можно использовать эту же страницу.</p>
+      <p>Когда вы выберете базу знаний на Главной странице, слева автоматически отобразятся её разделы, а здесь — её статьи. Для каждой базы можно использовать текущую страницу.</p>
       <div class="kb-guide-steps">
         <section><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 22L24 4l21 18 M9 18v24h30V18 M19 42V27h10v15"/></svg>Главная</section>
         <i></i>
@@ -86,9 +86,9 @@ function addBaseExample(nav, articleHost) {
         <section><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 4h19l9 9v30H10z M28 4v11h10 M17 22h14 M17 28h14 M17 34h8"/></svg>Разделы и статьи</section>
       </div>
       <h2>Если на Главной несколько баз</h2>
-      <p>Содержимое страницы зависит от выбора посетителя. Например, если на Главной открыть «Бухгалтерию», здесь появятся разделы и статьи по бухгалтерии.</p>
+      <p>Содержимое страницы зависит от выбора пользователя. Например, если на Главной странице открыть «Бухгалтерию», здесь отобразятся её разделы и статьи.</p>
       <h2>Как вернуться к списку баз</h2>
-      <p>В режиме просмотра нажмите на логотип Saby в шапке. Откроется Главная со списком баз знаний.</p>
+      <p>В режиме просмотра нажмите кнопку «Назад» над навигацией или кликните по логотипу в шапке страницы.</p>
     </article>`);
 }
 

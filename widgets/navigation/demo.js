@@ -10,17 +10,17 @@ function showNavigation(screen, back) {
 
 function navigationSizeExamples() {
   return [
-    {title: 'Минимальная высота (от 62 px до бесконечности)', height: 62},
+    {title: 'Минимальная высота (от 31 px до бесконечности)', height: 31},
     {title: 'Промежуточная высота — 400 px', height: 400}
   ].map(({title, height}) => `
-    <section class="navigation-sizes" style="--example-height:${height}px">
+    <section class="navigation-sizes${height === 31 ? ' navigation-sizes--single-row' : ''}" style="--example-height:${height}px">
       <h2><strong>${title}</strong></h2>
       <h3>Минимальная ширина от 220 px до бесконечности</h3>
       <div class="kb navigation-size-example" style="--example-width:220px">
         <nav aria-label="Навигация, 220 × ${height} px" tabindex="0"></nav>
       </div>
-      <div class="kb navigation-size-example" style="--example-width:100%">
-        <nav aria-label="Навигация на всю ширину, высота ${height} px" tabindex="0"></nav>
+      <div class="kb navigation-size-example" style="--example-width:max(220px, 50%)">
+        <nav aria-label="Навигация до середины блока, высота ${height} px" tabindex="0"></nav>
       </div>
     </section>`).join('');
 }
@@ -49,7 +49,7 @@ function createNavigationScreen(root, back, embedded) {
         const trees = navigations.map(nav => mountNavigation(nav, catalogExample));
         for (const nav of previews) {
           nav.style.removeProperty('height');
-          showWidgetScrollShadows(nav);
+          if (!nav.closest('.navigation-sizes--single-row')) showWidgetScrollShadows(nav);
         }
         let currentLayout = 'catalog';
         root.host.setNavigationLayout = layout => {

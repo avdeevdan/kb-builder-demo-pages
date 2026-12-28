@@ -12,10 +12,23 @@
   scrollbar-width: none;
   overscroll-behavior: contain;
 }
-#page:not([data-phone]) .kb-section {
-  padding-inline: calc(var(--section-gutter) / var(--page-scale, 1));
+#page {
+  --content-gutter: calc(var(--section-gutter) / var(--page-scale, 1));
+}
+#page[data-phone] {
+  --content-gutter: 0px;
+}
+#page .kb-section {
+  padding-inline: var(--content-gutter);
+}
+#page .demo-footer-section {
+  --footer-gutter: max(var(--content-gutter), (100% - var(--site-width)) / 2);
+  padding-inline: calc(var(--footer-gutter) + 3px / var(--page-scale, 1)) var(--footer-gutter);
 }
 #page .demo-header-section { margin-top: 16px; }
+#page .kb-section:has(+ .demo-footer-section) {
+  margin-bottom: calc(24px / var(--page-scale, 1));
+}
 .site-title-section {
   flex: 0 0 60px;
   display: grid;
@@ -156,7 +169,7 @@
 /* Обводки, тулбары и окна редактора поверх сайта остаются в масштабе 1:1. */
 #page :is(.kb-editor, .layout-editor, .kb-frame, .promo-stack__tools),
 #page :is(.kb-section, .kb-child, .kb-columns)::before,
-#page :is(.demo-header-section, .kb-stack, .kb-columns)::after {
+#page :is(.demo-header-section, .demo-footer-section, .kb-stack, .kb-columns)::after {
   zoom: calc(1 / var(--page-scale, 1));
 }
 .kb-stack {
@@ -385,6 +398,9 @@
 .is-read #page .kb-section:has(.kb-article-slot) {
   flex: 1;
   min-height: 0;
+}
+.is-read #page:is([data-page="2"], [data-page="3"]):not([data-phone]) .kb-section:has(.kb-article-slot) {
+  min-height: calc(100% - var(--site-header-height, 76px) - 16px - 60px - 1px);
 }
 .is-read #page .kb:has(.kb-article-slot) > .kb-columns {
   height: 100%;

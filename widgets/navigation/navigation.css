@@ -25,7 +25,8 @@ nav { overflow:auto; min-height:88px; scrollbar-width:none; }
   width:var(--example-width);
   margin-bottom:12px;
 }
-.stage .kb.navigation-size-example nav { min-height:62px; height:var(--example-height); }
+.stage .kb.navigation-size-example nav { min-height:31px; height:var(--example-height); }
+.stage .navigation-sizes--single-row .kb.navigation-size-example nav { overflow:clip; }
 :is(.navigation-size-example, .article-size-example)::before,
 :is(.navigation-size-example, .article-size-example)::after {
   position:absolute;

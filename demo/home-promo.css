@@ -194,10 +194,34 @@
   .promo-products, .promo-services { grid-template-columns: minmax(0, 1fr); }
 }
 .promo-stack__layout-icon .tb__icon { font: 20px/1 cbuc-icons; }
-.demo-header-section {
+.demo-header-section, .demo-footer-section {
   flex: none;
   --header-outline: var(--border-success_border-color, #50ce68);
   position: relative;
+}
+.demo-footer-section {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-block: 32px;
+  background: #f7f7f8;
+  border-radius: 30px 30px 0 0;
+  color: #6a6f79;
+  font: 400 14px/19px Inter, sans-serif;
+  letter-spacing: -.0141em;
+}
+.demo-footer-logo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 84px;
+  height: 32px;
+}
+.demo-footer-logo img:last-child { margin-top: 4px; }
+.demo-footer-logo + span { padding-top: 10px; }
+.demo-header-section {
   padding-inline: clamp(0px, 50% - 600px, 24px);
 }
 .demo-header-stack {
@@ -218,7 +242,7 @@
 .demo-header-menu i { display: block; width: 20px; height: 1px; background: var(--icon-icon-color, #333); }
 .demo-header-menu i:nth-child(2) { width: 14px; }
 .demo-header-links { flex-wrap: wrap; gap: 16px; font-size: 16px; }
-.stage:not(.is-read) .demo-header-section:hover::after {
+.stage:not(.is-read) :is(.demo-header-section, .demo-footer-section):hover::after {
   content: '';
   position: absolute;
   inset: 0;
