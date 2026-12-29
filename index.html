@@ -92,7 +92,12 @@
               </span>
               <span>© 2003-2026 Тензор, Saby</span>
             </footer>
-            <button type="button" class="adaptive-navigation" aria-label="Разделы" disabled>&#xE648;</button>
+            <button type="button" class="adaptive-navigation" aria-label="Разделы" aria-controls="navigation-sheet" aria-expanded="false">&#xE648;</button>
+          </div>
+          <div class="navigation-overlay" hidden>
+            <section class="kb navigation-sheet" id="navigation-sheet" role="dialog" aria-label="Разделы">
+              <button type="button" class="sheet-handle" aria-label="Закрыть разделы"></button>
+            </section>
           </div>
           <div class="drag drag--r" id="dragR" aria-label="Изменить ширину страницы"><i class="drag__btn"></i><i class="drag__line"></i></div>
         </div>

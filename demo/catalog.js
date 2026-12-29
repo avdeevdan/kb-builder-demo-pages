@@ -18,6 +18,41 @@ const accountingBase = {
 
 (() => {
   const canvas = document.getElementById('page');
+  const trigger = canvas.querySelector('.adaptive-navigation');
+  const overlay = document.querySelector('.navigation-overlay');
+  const sheet = overlay.querySelector('.navigation-sheet');
+  const handle = sheet.querySelector('.sheet-handle');
+  let slot;
+  function closeSheet() {
+    if (!slot) return;
+    slot.prepend(sheet.querySelector('nav'));
+    slot = null;
+    overlay.hidden = true;
+    canvas.inert = false;
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.focus({preventScroll:true});
+  }
+  trigger.onclick = () => {
+    slot = canvas.querySelector('.kb-navigation[data-collapse-adaptive]');
+    if (!slot) return;
+    sheet.append(slot.querySelector('nav'));
+    canvas.inert = true;
+    overlay.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    handle.focus({preventScroll:true});
+  };
+  overlay.onclick = event => {
+    if (event.target === overlay || event.target.closest('.sheet-handle, button[data-key]:enabled')) closeSheet();
+  };
+  overlay.onkeydown = event => {
+    if (event.key === 'Escape') closeSheet();
+  };
+  const sheetObserver = new MutationObserver(() => {
+    if (slot && !trigger.offsetWidth) closeSheet();
+  });
+  sheetObserver.observe(canvas, {attributes:true, attributeFilter:['data-phone']});
+  sheetObserver.observe(document.getElementById('stage'), {attributes:true, attributeFilter:['class']});
+  sheetObserver.observe(document.getElementById('app'), {attributes:true, attributeFilter:['hidden']});
   const header = canvas.querySelector('.demo-header-section');
   const topInset = parseFloat(getComputedStyle(header).marginTop);
   canvas.addEventListener('scroll', () => {
@@ -39,6 +74,7 @@ const accountingBase = {
     canvas.scrollTop = 0;
   }
   function showPage(page) {
+    closeSheet();
     pages.get(Number(canvas.dataset.page))?.clearInline();
     const section = pages.get(page.id)?.section || template.cloneNode(true);
     activeSection.replaceWith(section);

@@ -68,7 +68,7 @@ function setWidgetEmpty(target, message) {
   function syncDevices(home = Boolean($('page').querySelector('.kb-home'))) {
     $('header').querySelector('[data-bhd-device="more"]').disabled = true;
     const phone = $('header').querySelector('[data-bhd-device="phone"]');
-    phone.disabled = !home;
+    phone.disabled = !home && header.mode !== 'read';
     if (!phone.querySelector('.adaptive-change')) {
       const marker = document.createElement('span');
       marker.className = 'adaptive-change';
@@ -76,7 +76,8 @@ function setWidgetEmpty(target, message) {
       marker.addEventListener('click', event => event.stopPropagation());
       phone.append(marker);
     }
-    if (!home) header.setDevice('desktop');
+    phone.querySelector('.adaptive-change').hidden = !home;
+    if (phone.disabled) header.setDevice('desktop');
   }
   $('header').addEventListener('click', event => {
     if (event.target.closest('.bhd__zoom')) event.stopPropagation();
